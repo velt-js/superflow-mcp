@@ -8,7 +8,7 @@ Superflow is a visual feedback and AI review layer for websites. Your team, your
 
 | | Local package | Hosted server |
 |---|---|---|
-| What | `npx -y @usesuperflow/mcp`, a small bridge on your machine: stdio to your client, the hosted server behind it | `https://mcp.usesuperflow.ai/mcp`, nothing to install |
+| What | `npx -y @usesuperflow/mcp`, a small bridge on your machine: stdio to your client, the hosted server behind it | `https://api.usesuperflow.ai/mcp`, nothing to install |
 | Auth | `npx -y @usesuperflow/mcp login` (browser sign-in), or an API key in `SUPERFLOW_API_KEY` | OAuth, or the same API key as a bearer token |
 | Tools | 104 tools: playbooks, checks (failing checks, site score, mark fixed, exclude, owners, reject), site settings (care or watch, time zone, form tests, Site Care checks and their webhook), comments (read, filter, search, count, export, update, resolve, reply, bulk), admin (projects, pages, members, guests, statuses, tags, workspace, review links, notifications, API keys, billing and invoices), and agents, runs, schedules and integrations | Workspace, project, agent, analytics and team tools |
 | Best for | Claude Code, Claude Desktop, Cursor, Gemini CLI | claude.ai, ChatGPT, the Claude API, any remote client |
@@ -88,20 +88,20 @@ folder; for a headless `gemini -p` run, pass `--skip-trust` or set
 Go to **Settings > Connectors > Add custom connector** and paste:
 
 ```
-https://mcp.usesuperflow.ai/mcp
+https://api.usesuperflow.ai/mcp
 ```
 
 Claude opens the Superflow consent screen. You pick the workspace and the permissions. No token is copied anywhere.
 
 ### ChatGPT (hosted)
 
-Add a custom MCP connector in ChatGPT and use the same URL, `https://mcp.usesuperflow.ai/mcp`. ChatGPT runs the OAuth flow.
+Add a custom MCP connector in ChatGPT and use the same URL, `https://api.usesuperflow.ai/mcp`. ChatGPT runs the OAuth flow.
 
 ### Claude Code or Cursor with the hosted server
 
 ```bash
 claude mcp add --transport http superflow \
-  https://mcp.usesuperflow.ai/mcp \
+  https://api.usesuperflow.ai/mcp \
   --header "Authorization: Bearer sf_pat_..."
 ```
 
@@ -134,7 +134,7 @@ The same key works for the local package, the hosted server and the REST API. Re
 
 ### How the local package works
 
-`npx -y @usesuperflow/mcp` is a thin bridge. It speaks stdio to your MCP client and forwards every request (tools, prompts, resources, completions) to the hosted server at `https://mcp.usesuperflow.ai/mcp` over Streamable HTTP, with your API key or your `login` sign-in as the bearer token. The tools run on the hosted server, so the local package and the hosted connector are one server: the same tools, the same answers, and the same key. Results and errors come back unchanged. The install snippets below do not change.
+`npx -y @usesuperflow/mcp` is a thin bridge. It speaks stdio to your MCP client and forwards every request (tools, prompts, resources, completions) to the hosted server at `https://api.usesuperflow.ai/mcp` over Streamable HTTP, with your API key or your `login` sign-in as the bearer token. The tools run on the hosted server, so the local package and the hosted connector are one server: the same tools, the same answers, and the same key. Results and errors come back unchanged. The install snippets below do not change.
 
 What the bridge adds: it renews a sign-in's token (once more after a refused one), applies read-only mode locally, waits up to 150 seconds for a tool call (the longest tools, tag rewrites, take up to 90), and says clearly when the hosted server cannot be reached or refuses the key. A tool call is never sent twice, since it may change data. It names itself to the hosted server (`X-Superflow-Client: superflow-mcp/<version>`).
 
@@ -174,11 +174,11 @@ own.
 | Variable | Required | Default | What it does |
 |---|---|---|---|
 | `SUPERFLOW_API_KEY` | no, if you ran `login` | | Your API key (`sf_pat_...`). Wins over a saved sign-in. |
-| `SUPERFLOW_AUTH_URL` | no | `https://mcp.usesuperflow.ai` | The sign-in server `login` uses. |
+| `SUPERFLOW_AUTH_URL` | no | `https://api.usesuperflow.ai` | The sign-in server `login` uses. |
 | `SUPERFLOW_CREDENTIALS_STORE` | no | `auto` | `auto` (Keychain or Secret Service, else a file) or `file`. |
 | `SUPERFLOW_CREDENTIALS_FILE` | no | `~/.config/superflow-mcp/credentials.json` | Where the file store keeps the sign-in. |
-| `SUPERFLOW_MCP_URL` | no | `https://mcp.usesuperflow.ai/mcp` | The hosted MCP server the bridge forwards to. Must be https (http only for localhost). A saved sign-in uses the server it signed in with. Staging: `https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/mcp` (use the run.app origin: the cloudfunctions.net one fails the OAuth resource check). |
-| `SUPERFLOW_API_BASE_URL` | no | | Development only. When set, the tools run in the process against this REST API instead of the hosted server (direct mode). The API is served by the same function as the hosted MCP server: `https://mcp.usesuperflow.ai/v1`, staging `https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/v1`. Must be https (http only for localhost), and on the same origin as the MCP server the key or sign-in is for (`SUPERFLOW_MCP_URL`, the saved sign-in's, or the default), or the server refuses to start. |
+| `SUPERFLOW_MCP_URL` | no | `https://api.usesuperflow.ai/mcp` | The hosted MCP server the bridge forwards to. Must be https (http only for localhost). A saved sign-in uses the server it signed in with. Staging: `https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/mcp` (use the run.app origin: the cloudfunctions.net one fails the OAuth resource check). |
+| `SUPERFLOW_API_BASE_URL` | no | | Development only. When set, the tools run in the process against this REST API instead of the hosted server (direct mode). The API is served by the same function as the hosted MCP server: `https://api.usesuperflow.ai/v1`, staging `https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/v1`. Must be https (http only for localhost), and on the same origin as the MCP server the key or sign-in is for (`SUPERFLOW_MCP_URL`, the saved sign-in's, or the default), or the server refuses to start. |
 | `SUPERFLOW_READ_ONLY` | no | `false` | `true` hides every write tool. |
 | `SUPERFLOW_LOG_LEVEL` | no | `info` | `debug`, `info`, `warn`, `error` or `silent`. Logs go to stderr. |
 
@@ -431,7 +431,9 @@ of the other. Every push to the `staging` branch publishes a new version.
 
 ## Hosted server
 
-The hosted server lives at `https://mcp.usesuperflow.ai/mcp`. It speaks Streamable HTTP and accepts OAuth 2.1 (with dynamic client registration) or an API key as a bearer token. A client only sees the tools its scopes allow.
+The hosted server lives at `https://api.usesuperflow.ai/mcp`. It speaks Streamable HTTP and accepts OAuth 2.1 (with dynamic client registration) or an API key as a bearer token. A client only sees the tools its scopes allow.
+
+The earlier address, `https://mcp.usesuperflow.ai/mcp`, keeps working. Clients and `login` sign-ins made there stay on it until they connect or sign in again.
 
 ### Hosted tools
 
@@ -464,13 +466,13 @@ Invites send real email. Both invite tools cap at 10 recipients per call, remove
 
 ### Try it with no account
 
-Two tools work with no token, at `https://mcp.usesuperflow.ai/mcp/try`:
+Two tools work with no token, at `https://api.usesuperflow.ai/mcp/try`:
 
 ```json
 {
   "mcpServers": {
     "superflow-try": {
-      "url": "https://mcp.usesuperflow.ai/mcp/try"
+      "url": "https://api.usesuperflow.ai/mcp/try"
     }
   }
 }

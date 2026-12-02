@@ -6,7 +6,7 @@ Guidance for Claude Code (and other agents) working in this repo.
 
 `@usesuperflow/mcp` (bin `superflow-mcp`): a public npm package that runs a local MCP server over stdio for
 Superflow comments. By default it is a bridge (`src/bridge.ts`): it forwards every MCP
-request to the hosted server (`SUPERFLOW_MCP_URL`, default `https://mcp.usesuperflow.ai/mcp`,
+request to the hosted server (`SUPERFLOW_MCP_URL`, default `https://api.usesuperflow.ai/mcp`,
 the backend's `superflowmcphandler`) with the user's key or sign-in, and passes results
 and errors through. The hosted server runs this package's tool code in process (the
 library entry, `src/lib.ts`), and those tools are a thin client over the Superflow REST
@@ -15,7 +15,8 @@ and runs dry runs; the tools validate input, call the API and shape the answer.
 `SUPERFLOW_API_BASE_URL` (development only) runs the tools in the CLI process against
 that API instead (direct mode).
 
-The README also documents the hosted server at `https://mcp.usesuperflow.ai/mcp`.
+The README also documents the hosted server at `https://api.usesuperflow.ai/mcp` (the earlier
+`https://mcp.usesuperflow.ai` still serves it, and a sign-in saved there keeps using it).
 Its code lives elsewhere. `server.json` is its registry manifest: do not edit it here.
 
 ## Hard rules
@@ -213,7 +214,7 @@ fallback for source runs):
 
 | Target | Package | npm access | Default origin | Published on |
 |---|---|---|---|---|
-| prod | `@usesuperflow/mcp` | public, with provenance | `https://mcp.usesuperflow.ai` | push to `main`, after a person approves it (`.github/workflows/publish.yml`) |
+| prod | `@usesuperflow/mcp` | public, with provenance | `https://api.usesuperflow.ai` | push to `main`, after a person approves it (`.github/workflows/publish.yml`) |
 | staging | `@usesuperflow/mcp-staging` | restricted (the usesuperflow org) | `https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app` | push to `staging` (`.github/workflows/publish-staging.yml`) |
 
 - Never hard-code a package name or origin in user-facing text: use `NPX_COMMAND`,

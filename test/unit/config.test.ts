@@ -81,7 +81,7 @@ describe("loadBridgeConfig", () => {
       readOnly: false,
       logLevel: "info",
     });
-    expect(DEFAULT_MCP_URL).toBe("https://mcp.usesuperflow.ai/mcp");
+    expect(DEFAULT_MCP_URL).toBe("https://api.usesuperflow.ai/mcp");
   });
 
   it("takes SUPERFLOW_MCP_URL (staging's run.app origin), else the server a sign-in came from", () => {
@@ -89,6 +89,14 @@ describe("loadBridgeConfig", () => {
     expect(loadBridgeConfig({ SUPERFLOW_API_KEY: "k", SUPERFLOW_MCP_URL: `${staging}/` }).mcpUrl).toBe(staging);
     expect(loadBridgeConfig({ SUPERFLOW_API_KEY: "k" }, staging).mcpUrl).toBe(staging);
     expect(loadBridgeConfig({ SUPERFLOW_API_KEY: "k", SUPERFLOW_MCP_URL: DEFAULT_MCP_URL }, staging).mcpUrl).toBe(DEFAULT_MCP_URL);
+  });
+
+  it("T5: a sign-in saved on mcp.usesuperflow.ai keeps that host after the default moved to api.usesuperflow.ai", () => {
+    const old = "https://mcp.usesuperflow.ai/mcp";
+    expect(DEFAULT_MCP_URL).not.toBe(old);
+    expect(loadBridgeConfig({ SUPERFLOW_API_KEY: "k" }, old).mcpUrl).toBe(old);
+    expect(resolveMcpUrl({}, old)).toBe(old);
+    expect(directModeConflict("https://mcp.usesuperflow.ai/v1", old, "from your saved sign-in")).toBeUndefined();
   });
 
   it("allows plain http only for localhost, and no query string or fragment", () => {
@@ -120,10 +128,10 @@ describe("resolveMcpUrl and resolveApiBaseUrl (what login checks before it sends
     expect(resolveMcpUrl({})).toBe(DEFAULT_MCP_URL);
     expect(resolveMcpUrl({}, "https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/mcp")).toBe("https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/mcp");
     expect(() => resolveMcpUrl({ SUPERFLOW_MCP_URL: "http://evil.example.com/mcp" })).toThrow(ConfigError);
-    expect(() => resolveMcpUrl({ SUPERFLOW_MCP_URL: "https://mcp.usesuperflow.ai/mcp#x" })).toThrow(/fragment/);
+    expect(() => resolveMcpUrl({ SUPERFLOW_MCP_URL: "https://api.usesuperflow.ai/mcp#x" })).toThrow(/fragment/);
     expect(resolveApiBaseUrl("http://localhost:5001/v1")).toBe("http://localhost:5001/v1");
     expect(() => resolveApiBaseUrl("http://api.example.com/v1")).toThrow(/SUPERFLOW_API_BASE_URL must use https/);
-    expect(DEFAULT_BASE_URL).toBe("https://mcp.usesuperflow.ai/v1");
+    expect(DEFAULT_BASE_URL).toBe("https://api.usesuperflow.ai/v1");
   });
 });
 
@@ -137,7 +145,7 @@ describe("directModeConflict", () => {
   it("refuses an API on another origin, saying where the MCP URL came from and how to fix it", () => {
     const message = directModeConflict("https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/v1", DEFAULT_MCP_URL, "from your saved sign-in");
     expect(message).toBe(
-      "SUPERFLOW_API_BASE_URL (https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app) and the MCP server the key or sign-in is for (https://mcp.usesuperflow.ai, from your saved sign-in) are different servers, so the key could go to the wrong one. Unset SUPERFLOW_API_BASE_URL to use the hosted server, or set SUPERFLOW_MCP_URL=https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/mcp to run the tools here against https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app.",
+      "SUPERFLOW_API_BASE_URL (https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app) and the MCP server the key or sign-in is for (https://api.usesuperflow.ai, from your saved sign-in) are different servers, so the key could go to the wrong one. Unset SUPERFLOW_API_BASE_URL to use the hosted server, or set SUPERFLOW_MCP_URL=https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/mcp to run the tools here against https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app.",
     );
     expect(directModeConflict("http://localhost:5001/v1", "http://localhost:5002/mcp", "the default")).toContain("different servers");
   });

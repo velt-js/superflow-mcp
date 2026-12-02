@@ -9,7 +9,7 @@ describe("build target (src/target.ts)", () => {
   it("falls back to the prod values when run from source", () => {
     expect(BUILD_TARGET).toBe("prod");
     expect(NPM_PACKAGE).toBe("@usesuperflow/mcp");
-    expect(DEFAULT_ORIGIN).toBe("https://mcp.usesuperflow.ai");
+    expect(DEFAULT_ORIGIN).toBe("https://api.usesuperflow.ai");
     expect(CREDENTIAL_STORE_NAME).toBe("superflow-mcp");
     expect(NPX_COMMAND).toBe("npx -y @usesuperflow/mcp");
   });

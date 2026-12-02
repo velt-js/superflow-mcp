@@ -1,5 +1,5 @@
 // The stdio bridge. `npx -y @usesuperflow/mcp` serves the hosted Superflow MCP server
-// (https://mcp.usesuperflow.ai/mcp) over stdio: every request goes to the hosted endpoint over
+// (https://api.usesuperflow.ai/mcp) over stdio: every request goes to the hosted endpoint over
 // Streamable HTTP with the user's API key or sign-in, so the npm package and the hosted connector
 // are one server with the same tools, prompts and resources. Results and errors pass through
 // unchanged. The bridge only adds the bearer token (refreshing a sign-in once after a 401), the
@@ -69,7 +69,7 @@ export const READ_ONLY_RECONNECT =
   `The key or sign-in can only read as well: for changes the user also needs one that may write (a key with write scopes, or ${NPX_COMMAND} login again allowing the write permissions).`;
 
 export interface BridgeOptions {
-  /** The hosted MCP endpoint, for example https://mcp.usesuperflow.ai/mcp. */
+  /** The hosted MCP endpoint, for example https://api.usesuperflow.ai/mcp. */
   url: string;
   /** The bearer token: an API key, or a signed-in session that refreshes itself. */
   tokens: TokenProvider;

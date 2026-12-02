@@ -6,4 +6,4 @@ claude mcp add superflow -e SUPERFLOW_API_KEY=sf_pat_YOUR_KEY -- npx -y @usesupe
 # claude mcp add superflow -e SUPERFLOW_API_KEY=sf_pat_YOUR_KEY -e SUPERFLOW_READ_ONLY=true -- npx -y @usesuperflow/mcp
 
 # Hosted server instead (no install):
-# claude mcp add --transport http superflow https://mcp.usesuperflow.ai/mcp --header "Authorization: Bearer sf_pat_YOUR_KEY"
+# claude mcp add --transport http superflow https://api.usesuperflow.ai/mcp --header "Authorization: Bearer sf_pat_YOUR_KEY"
