@@ -656,7 +656,7 @@ export const operations = {
  * sha256 of the snapshot this client was generated from (JSON.stringify of the parsed
  * document). The hosted server compares it with its own API snapshot to catch a stale pin.
  */
-export const OPENAPI_SHA256 = "2e9664e3d565cfa98abdca0444bc21da2abbb6669f062c36738872aad5cf4d92";
+export const OPENAPI_SHA256 = "e61e13cd2bf1378e6230032978d26b06619c33ac3eee9d05f96c34387863f9c2";
 
 export type OperationId = keyof typeof operations;
 export type Operation = (typeof operations)[OperationId];
