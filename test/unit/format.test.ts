@@ -48,15 +48,39 @@ describe("okResult", () => {
     const result = okResult("Found 100 comments.", { items, next_cursor: "c2", total: 900 });
     const body = text(result);
     expect(body.length).toBeLessThanOrEqual(MAX_TEXT_CHARS);
-    const data = result.structuredContent as { items: unknown[]; truncated: boolean; next_cursor: string };
+    const data = result.structuredContent as { items: unknown[]; truncated: boolean; next_cursor: string | null };
     expect(data.truncated).toBe(true);
     expect(data.items.length).toBeGreaterThan(0);
     expect(data.items.length).toBeLessThan(100);
-    expect(data.next_cursor).toBe("c2");
     const summary = body.split("\n")[0] ?? "";
     expect(summary).toContain(`Truncated: dropped the last ${100 - data.items.length} of 100 items`);
-    expect(summary).toContain(`limit=${data.items.length}`);
+    expect(summary).toContain(`same arguments and cursor but limit=${data.items.length}`);
     expect((data.items.at(-1) as { id: string }).id).toBe(`cmt_${data.items.length - 1}`);
+  });
+
+  it("drops the API's next_cursor when it trims a page, since the cursor points past the dropped rows", () => {
+    const items = Array.from({ length: 100 }, (_, i) => ({ id: `prj_${i}`, name: `Project ${i}`, note: "x".repeat(400) }));
+    const result = okResult(`Found 100 projects. ${paginationNote({ items, next_cursor: "off100", total: 154 })}`, {
+      items,
+      next_cursor: "off100",
+      total: 154,
+    });
+    const body = text(result);
+    expect(body.length).toBeLessThanOrEqual(MAX_TEXT_CHARS);
+    const data = result.structuredContent as { items: unknown[]; next_cursor: string | null; total: number };
+    expect(data.items.length).toBeLessThan(100);
+    // Following "off100" after fewer than 100 rows would skip the rest of this page.
+    expect(data.next_cursor).toBeNull();
+    expect(body).not.toContain("off100");
+    expect(data.total).toBe(154);
+    const summary = body.split("\n")[0] ?? "";
+    expect(summary).toContain("The next_cursor was removed: it pointed past the dropped rows.");
+    expect(summary).toContain(`limit=${data.items.length}`);
+  });
+
+  it("leaves next_cursor alone when nothing is trimmed", () => {
+    const result = okResult("Found 2 projects.", { items: [{ id: "a" }, { id: "b" }], next_cursor: "n2" });
+    expect((result.structuredContent as { next_cursor: string }).next_cursor).toBe("n2");
   });
 
   it("truncates large export content", () => {
