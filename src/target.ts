@@ -27,7 +27,7 @@ export const NPM_PACKAGE: string =
 
 /** The Superflow MCP origin this build talks to by default (MCP, OAuth and the REST API). */
 export const DEFAULT_ORIGIN: string =
-  typeof __SUPERFLOW_MCP_ORIGIN__ === "string" ? __SUPERFLOW_MCP_ORIGIN__ : "https://mcp.usesuperflow.ai";
+  typeof __SUPERFLOW_MCP_ORIGIN__ === "string" ? __SUPERFLOW_MCP_ORIGIN__ : "https://api.usesuperflow.ai";
 
 /**
  * The Keychain and Secret Service service name and the config folder of the saved sign-in.

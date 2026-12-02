@@ -30,6 +30,14 @@ export interface BridgeConfig {
 export const DEFAULT_BASE_URL = `${DEFAULT_ORIGIN}/v1`;
 /** The hosted Superflow MCP server the bridge forwards to. */
 export const DEFAULT_MCP_URL = `${DEFAULT_ORIGIN}/mcp`;
+
+/**
+ * The hosted endpoint a saved sign-in belongs to: the server it signed in with, at /mcp, else
+ * the default. A sign-in made on an earlier default origin keeps using that origin.
+ */
+export function sessionMcpUrl(session: { authUrl?: string } | null): string {
+  return session?.authUrl ? `${session.authUrl.replace(/\/+$/, "")}/mcp` : DEFAULT_MCP_URL;
+}
 export const LOG_LEVELS: readonly LogLevel[] = ["debug", "info", "warn", "error", "silent"];
 
 /** A configuration problem. The message is one line, safe to print, and names the variable. */

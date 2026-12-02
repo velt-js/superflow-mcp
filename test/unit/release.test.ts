@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bumpPatch, compareVersions, distProblems, packageJsonFor, parseVersion, pickVersion } from "../../scripts/lib/release.mjs";
+import { bumpPatch, compareVersions, distProblems, higherVersion, latestTaggedVersion, packageJsonFor, parseVersion, pickVersion } from "../../scripts/lib/release.mjs";
 import { TARGETS } from "../../scripts/lib/targets.mjs";
 
 describe("publish version picking (scripts/lib/release.mjs)", () => {
@@ -29,6 +29,44 @@ describe("publish version picking (scripts/lib/release.mjs)", () => {
   it("refuses versions that are not plain x.y.z", () => {
     expect(() => parseVersion("1.0.0-beta.1")).toThrow(/plain x.y.z/);
     expect(() => pickVersion("v1.0.0", null)).toThrow(/plain x.y.z/);
+  });
+});
+
+describe("the latest release from tags and npm", () => {
+  const lsRemote = [
+    "refs/tags/staging-v0.1.0",
+    "refs/tags/staging-v0.1.10",
+    "refs/tags/staging-v0.1.4",
+    "refs/tags/staging-v0.1.4^{}",
+    "refs/tags/staging-v0.2.0-beta.1",
+    "refs/tags/v0.1.1",
+  ];
+
+  it("takes the highest plain version under the prefix, by number", () => {
+    expect(latestTaggedVersion(lsRemote, TARGETS.staging.tagPrefix)).toBe("0.1.10");
+    expect(latestTaggedVersion(["staging-v0.1.3", "staging-v0.1.9"], "staging-v")).toBe("0.1.9");
+  });
+
+  it("keeps the prod and staging tags apart", () => {
+    expect(latestTaggedVersion(lsRemote, TARGETS.prod.tagPrefix)).toBe("0.1.1");
+    expect(latestTaggedVersion(["refs/tags/staging-v0.9.0"], "v")).toBeNull();
+  });
+
+  it("is null when there is no release tag", () => {
+    expect(latestTaggedVersion([], "v")).toBeNull();
+    expect(latestTaggedVersion(["refs/tags/other-1.0.0", "refs/tags/v1.0.0-rc.1"], "v")).toBeNull();
+  });
+
+  it("takes the higher of npm and the tags, either of which may be missing", () => {
+    expect(higherVersion(null, "0.1.4")).toBe("0.1.4");
+    expect(higherVersion("0.1.4", null)).toBe("0.1.4");
+    expect(higherVersion("0.1.9", "0.1.10")).toBe("0.1.10");
+    expect(higherVersion(null, null)).toBeNull();
+  });
+
+  it("gives the next staging patch when npm hides the private package (OIDC 404)", () => {
+    const latest = higherVersion(null, latestTaggedVersion(["refs/tags/staging-v0.1.4"], "staging-v"));
+    expect(pickVersion("0.1.0", latest)).toBe("0.1.5");
   });
 });
 

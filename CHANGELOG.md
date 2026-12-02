@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 There are two release lines: the `@usesuperflow/mcp` npm package (local stdio server,
 versions 0.x; named `superflow-mcp` in the entries before it was published) and the hosted
-server at `https://mcp.usesuperflow.ai/mcp` (versions 1.x).
+server at `https://api.usesuperflow.ai/mcp` (versions 1.x).
 
 ## [Unreleased]
 
@@ -24,6 +24,9 @@ The npm package is published from CI, under the `@usesuperflow` scope.
   still dropped), email fields carry a `pattern`, site and page URL fields keep their http or
   https `pattern` without `format: uri`, and integers without a cap show
   `maximum: 9007199254740991`.
+- The default server is `https://api.usesuperflow.ai` (MCP at `/mcp`, the API at `/v1`, `login`),
+  was `https://mcp.usesuperflow.ai`; signed-in users stay on mcp.usesuperflow.ai, which keeps
+  working, until they sign in again.
 
 ### Added
 - Site Care runs: `superflow_run_site_care` starts a check now on the pages changed since the

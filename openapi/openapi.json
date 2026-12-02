@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://mcp.usesuperflow.ai/v1"
+      "url": "https://api.usesuperflow.ai/v1"
     }
   ],
   "security": [

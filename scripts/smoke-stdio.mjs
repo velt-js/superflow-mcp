@@ -23,7 +23,7 @@ function cleanEnv(extra) {
 function listTools() {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [ENTRY], {
-      env: cleanEnv({ SUPERFLOW_API_KEY: "sf_pat_test", SUPERFLOW_API_BASE_URL: "https://mcp.usesuperflow.ai/v1", SUPERFLOW_LOG_LEVEL: "error" }),
+      env: cleanEnv({ SUPERFLOW_API_KEY: "sf_pat_test", SUPERFLOW_API_BASE_URL: "https://api.usesuperflow.ai/v1", SUPERFLOW_LOG_LEVEL: "error" }),
       stdio: ["pipe", "pipe", "pipe"],
     });
     const timer = setTimeout(() => {

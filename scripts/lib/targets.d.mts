@@ -6,6 +6,8 @@ export interface Target {
   readonly credentialStore: string;
   readonly access: "public" | "restricted";
   readonly provenance: boolean;
+  /** Release tags are <tagPrefix><version>: "v" for prod, "staging-v" for staging. */
+  readonly tagPrefix: string;
   readonly descriptionSuffix: string;
 }
 

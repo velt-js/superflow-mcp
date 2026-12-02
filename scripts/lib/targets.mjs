@@ -5,11 +5,13 @@
 export const TARGETS = Object.freeze({
   prod: Object.freeze({
     npmPackage: "@usesuperflow/mcp",
-    origin: "https://mcp.usesuperflow.ai",
+    origin: "https://api.usesuperflow.ai",
     credentialStore: "superflow-mcp",
     access: "public",
     // npm refuses provenance for a private package, so only prod has it.
     provenance: true,
+    // Each real publish tags its commit <tagPrefix><version> (scripts/tag-release.mjs).
+    tagPrefix: "v",
     descriptionSuffix: "",
   }),
   staging: Object.freeze({
@@ -19,6 +21,7 @@ export const TARGETS = Object.freeze({
     credentialStore: "superflow-mcp-staging",
     access: "restricted",
     provenance: false,
+    tagPrefix: "staging-v",
     descriptionSuffix: " Staging build: talks to Superflow staging. For the Superflow team.",
   }),
 });
