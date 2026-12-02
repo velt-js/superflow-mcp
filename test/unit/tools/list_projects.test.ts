@@ -20,6 +20,26 @@ describe(TOOL, () => {
     expect(recorded[0]?.query).toEqual({ query: "acme", include_archived: "false", limit: "25" });
   });
 
+  it("never hands back a cursor that skips rows trimmed for size (154 projects, 100 a page)", async () => {
+    // Seen on prod 2 Dec 2026: the first page showed 65 rows but its cursor pointed at row 100.
+    const items = Array.from({ length: 100 }, (_, i) => ({
+      ...project,
+      id: `prj_${String(i).padStart(3, "0")}`,
+      name: `Client site ${i} ${"n".repeat(120)}`,
+      site_url: `https://client-${i}.example.com/${"p".repeat(80)}`,
+    }));
+    on("get", "/projects", ok(list(items, { next_cursor: "offset100", total: 154 })));
+    const h = await connect();
+    const result = await h.call(TOOL, { limit: 100 });
+    expect(result.isError).toBeFalsy();
+    const shown = data<{ items: Array<{ id: string }>; next_cursor: string | null; truncated?: boolean }>(result);
+    expect(shown.truncated).toBe(true);
+    expect(shown.items.length).toBeLessThan(100);
+    expect(shown.next_cursor).toBeNull();
+    expect(JSON.stringify(result.content)).not.toContain("offset100");
+    expect(summaryOf(result)).toContain(`same arguments and cursor but limit=${shown.items.length}`);
+  });
+
   it("passes include_archived, limit and cursor", async () => {
     on("get", "/projects", ok(list([])));
     const h = await connect();
