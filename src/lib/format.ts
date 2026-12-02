@@ -12,6 +12,9 @@ export const MAX_TEXT_CHARS = 30_000;
 
 const TRUNCATABLE_ARRAYS = ["items", "rows", "sample", "replies", "failed"] as const;
 
+/** Room kept for the truncation note while fitting rows (the longest note is about 330 characters). */
+const TRUNCATION_NOTE_RESERVE = 400;
+
 export interface ResultOptions {
   /** Force the untrusted notice on or off. By default it is shown when the data holds comment text. */
   untrusted?: boolean;
@@ -45,11 +48,19 @@ function fitArray(summary: string, data: Data, key: string, untrusted: boolean):
   let low = 0;
   let high = list.length - 1;
   let best = -1;
-  const attempt = (kept: number) => ({ ...data, [key]: list.slice(0, kept), truncated: true });
+  // The API's next_cursor points past the end of the page it sent. Once rows are dropped from a
+  // page of items, following it would skip them, so the trimmed answer carries no cursor.
+  const staleCursor = key === "items" && typeof data.next_cursor === "string" && data.next_cursor !== "" ? data.next_cursor : null;
+  const attempt = (kept: number) => ({
+    ...data,
+    [key]: list.slice(0, kept),
+    ...(staleCursor !== null ? { next_cursor: null } : {}),
+    truncated: true,
+  });
   // Largest kept count whose rendering (with a worst-case note) fits.
   while (low <= high) {
     const mid = Math.floor((low + high) / 2);
-    if (render(`${summary} ${"x".repeat(260)}`, attempt(mid), untrusted).length <= MAX_TEXT_CHARS) {
+    if (render(`${summary} ${"x".repeat(TRUNCATION_NOTE_RESERVE)}`, attempt(mid), untrusted).length <= MAX_TEXT_CHARS) {
       best = mid;
       low = mid + 1;
     } else {
@@ -60,10 +71,12 @@ function fitArray(summary: string, data: Data, key: string, untrusted: boolean):
   const dropped = list.length - best;
   const paging =
     key === "items"
-      ? ` Call again with a smaller limit (for example limit=${Math.max(1, best)}) and follow next_cursor, or use fields "compact".`
+      ? `${staleCursor !== null ? " The next_cursor was removed: it pointed past the dropped rows." : ""}` +
+        ` To get every row, call again with the same arguments and cursor but limit=${Math.max(1, best)}, then follow that answer's next_cursor, or use fields "compact".`
       : " Narrow the request to see the rest.";
+  const kept = staleCursor !== null ? oneLine(summary.split(cursorCall(staleCursor)).join(" ")) : summary;
   return {
-    summary: `${summary} Truncated: dropped the last ${dropped} of ${list.length} ${key} to stay under the size limit.${paging}`,
+    summary: `${kept} Truncated: dropped the last ${dropped} of ${list.length} ${key} to stay under the size limit.${paging}`,
     data: attempt(best),
   };
 }
@@ -187,12 +200,17 @@ export function invalidInput(message: string, hint = ""): CallToolResult {
   return errorResult({ code: "invalid", message, hint, candidates: [] });
 }
 
+/** The sentence that tells the model to follow a cursor. okResult strips it when it trims rows. */
+function cursorCall(cursor: string): string {
+  return `Call again with cursor=${cursor} for more.`;
+}
+
 /** "Showing 25 of 140. Call again with cursor=abc for more." or "" when there is no next page. */
 export function paginationNote(list: Pick<ListEnvelope<unknown>, "items" | "next_cursor" | "total">): string {
   const shown = list.items?.length ?? 0;
   if (list.next_cursor) {
     const of = typeof list.total === "number" ? `Showing ${shown} of ${list.total}.` : `Showing ${shown}. More results exist.`;
-    return `${of} Call again with cursor=${list.next_cursor} for more.`;
+    return `${of} ${cursorCall(list.next_cursor)}`;
   }
   if (typeof list.total === "number" && list.total > shown) return `Showing ${shown} of ${list.total}.`;
   return "";
