@@ -222,13 +222,20 @@ fallback for source runs):
 - Keep `USER_AGENT` (`superflow-mcp/<version>`) and the bin name the same in both builds:
   the backend classifies MCP traffic by the `superflow-mcp/` prefix.
 - `node scripts/publish.mjs <prod|staging> [--dry-run]` does a release: version (nothing
-  published yet: package.json's; else the higher of package.json's and the latest published
-  patch + 1), name, publishConfig and description into package.json, the build, a check that
+  released yet: package.json's; else the higher of package.json's and the latest release
+  patch + 1, where the latest release is the higher of what npm reports and the highest
+  `v<version>` / `staging-v<version>` tag on origin), name, publishConfig and description into package.json, the build, a check that
   dist holds only its own origin, then `npm publish`. It puts package.json back afterwards.
   The pure parts are in `scripts/lib/release.mjs` (tested in `test/unit/release.test.ts`).
 - Do not bump the version for a normal change: every push publishes the next patch. Raise
   package.json's version only for a minor or major release.
-- CI needs the repo secret `NPM_AUTH_TOKEN` (publish rights on the `@usesuperflow` scope).
+- CI publishes with npm trusted publishing: no npm token is stored. Each package has a trusted
+  publisher entry on npmjs.com naming this repo, its workflow file and its environment
+  (`@usesuperflow/mcp`: `publish.yml`, `npm-prod`; `@usesuperflow/mcp-staging`:
+  `publish-staging.yml`, `npm-staging`). The publish job needs `id-token: write` and npm 11.5.1
+  or later. Renaming a workflow file or an environment breaks publishing until the entry is
+  changed to match. With OIDC the job has no npm login, so it cannot `npm view` the private
+  staging package: the release tags are what the version is picked from.
   The workflows run lint, test, check:drift, check:playbooks and build before publishing.
 - Prod needs an approval: a push to `main` runs the gates and a dry run, then the publish job
   waits on the `npm-prod` environment. That environment must have a required reviewer

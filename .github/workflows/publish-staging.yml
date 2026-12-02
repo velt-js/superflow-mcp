@@ -27,8 +27,12 @@ jobs:
   publish:
     name: Publish the staging package
     runs-on: ubuntu-latest
+    # npm's trusted publisher entry for @usesuperflow/mcp-staging names this workflow file and
+    # this environment, so a publish from anywhere else is refused.
+    environment: npm-staging
     permissions:
       contents: write   # the staging-v<version> tag
+      id-token: write   # trusted publishing: npm takes the GitHub OIDC token, no npm token stored
     outputs:
       name: ${{ steps.publish.outputs.name }}
       version: ${{ steps.publish.outputs.version }}
@@ -41,9 +45,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          # The .npmrc reads NODE_AUTH_TOKEN, which only the Publish steps set. setup-node v7
-          # no longer exports a placeholder, so the steps before it warn "Failed to replace env
-          # in config" and read the registry without a token. That is expected.
+          # No npm token anywhere: the Publish step uses npm trusted publishing (the job's GitHub
+          # OIDC token). The .npmrc setup-node writes reads NODE_AUTH_TOKEN, which nothing sets,
+          # so npm may warn "Failed to replace env in config". That is expected.
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
       - name: OpenAPI snapshot is not provisional
@@ -54,11 +58,12 @@ jobs:
       - run: pnpm check:drift
       - run: pnpm check:playbooks
       - run: pnpm build
+      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - name: npm 11 for trusted publishing
+        run: npm install -g npm@11 && npm --version
       - name: Publish
         id: publish
         run: node scripts/publish.mjs staging ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
       # The git record of the release: staging-v<version> on the published commit.
       - name: Tag the commit
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
