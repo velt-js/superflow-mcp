@@ -24,7 +24,9 @@ The npm package is published from CI, under the `@usesuperflow` scope.
   still dropped), email fields carry a `pattern`, site and page URL fields keep their http or
   https `pattern` without `format: uri`, and integers without a cap show
   `maximum: 9007199254740991`.
-- The default server is `https://api.usesuperflow.ai` (MCP at `/mcp`, the API at `/v1`, `login`), was `https://mcp.usesuperflow.ai`; signed-in users stay on mcp.usesuperflow.ai, which keeps working, until they sign in again.
+- The default server is `https://api.usesuperflow.ai` (MCP at `/mcp`, the API at `/v1`, `login`),
+  was `https://mcp.usesuperflow.ai`; signed-in users stay on mcp.usesuperflow.ai, which keeps
+  working, until they sign in again.
 
 ### Added
 - Site Care runs: `superflow_run_site_care` starts a check now on the pages changed since the

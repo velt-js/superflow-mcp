@@ -433,7 +433,7 @@ of the other. Every push to the `staging` branch publishes a new version.
 
 The hosted server lives at `https://api.usesuperflow.ai/mcp`. It speaks Streamable HTTP and accepts OAuth 2.1 (with dynamic client registration) or an API key as a bearer token. A client only sees the tools its scopes allow.
 
-The earlier address, `https://mcp.usesuperflow.ai/mcp`, keeps working. Clients and `login` sign-ins made there stay on it until they connect or sign in again.
+The earlier address, `https://mcp.usesuperflow.ai/mcp`, keeps working. A connector added with it stays on it until it is added again with `https://api.usesuperflow.ai/mcp`. A `login` sign-in made there stays on it until `login` runs again.
 
 ### Hosted tools
 

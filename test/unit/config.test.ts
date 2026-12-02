@@ -10,6 +10,7 @@ import {
   loadConfig,
   resolveApiBaseUrl,
   resolveMcpUrl,
+  sessionMcpUrl,
 } from "../../src/config.ts";
 
 describe("loadConfig", () => {
@@ -94,6 +95,10 @@ describe("loadBridgeConfig", () => {
   it("T5: a sign-in saved on mcp.usesuperflow.ai keeps that host after the default moved to api.usesuperflow.ai", () => {
     const old = "https://mcp.usesuperflow.ai/mcp";
     expect(DEFAULT_MCP_URL).not.toBe(old);
+    expect(sessionMcpUrl({ authUrl: "https://mcp.usesuperflow.ai" })).toBe(old);
+    expect(sessionMcpUrl({ authUrl: "https://mcp.usesuperflow.ai/" })).toBe(old);
+    expect(sessionMcpUrl(null)).toBe(DEFAULT_MCP_URL);
+    expect(sessionMcpUrl({ authUrl: "" })).toBe(DEFAULT_MCP_URL);
     expect(loadBridgeConfig({ SUPERFLOW_API_KEY: "k" }, old).mcpUrl).toBe(old);
     expect(resolveMcpUrl({}, old)).toBe(old);
     expect(directModeConflict("https://mcp.usesuperflow.ai/v1", old, "from your saved sign-in")).toBeUndefined();
