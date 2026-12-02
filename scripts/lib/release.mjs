@@ -39,6 +39,33 @@ export function pickVersion(packageVersion, latest) {
   return compareVersions(packageVersion, next) >= 0 ? packageVersion : next;
 }
 
+/**
+ * The highest plain x.y.z version among release tag names that start with `prefix`
+ * ("v" or "staging-v"), or null when there is none. Accepts bare names ("staging-v0.1.4"),
+ * refs ("refs/tags/staging-v0.1.4") and peeled refs ("refs/tags/v0.1.1^{}"). Any other tag
+ * (another prefix, a prerelease) is ignored.
+ */
+export function latestTaggedVersion(tagNames, prefix) {
+  let latest = null;
+  for (const raw of tagNames) {
+    const name = String(raw ?? "").trim().replace(/^refs\/tags\//, "").replace(/\^\{\}$/, "");
+    if (!name.startsWith(prefix)) continue;
+    const version = name.slice(prefix.length);
+    if (!VERSION.test(version)) continue;
+    if (latest === null || compareVersions(version, latest) > 0) latest = version;
+  }
+  return latest;
+}
+
+/** The higher of two versions, either of which may be null (nothing found). */
+export function higherVersion(a, b) {
+  const left = a || null;
+  const right = b || null;
+  if (left === null) return right;
+  if (right === null) return left;
+  return compareVersions(left, right) >= 0 ? left : right;
+}
+
 /** package.json as `target` publishes it: its name, version, publishConfig and description. */
 export function packageJsonFor(pkg, targetName, version) {
   const target = TARGETS[targetName];
