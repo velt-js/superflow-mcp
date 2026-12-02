@@ -50,6 +50,13 @@ The npm package is published from CI, under the `@usesuperflow` scope.
 ### Removed
 - The tag-based release workflow (`release.yml`). Releases are no longer `v*` tags.
 
+### Fixed
+- A list page cut down to fit the 30,000 character answer cap kept the API's `next_cursor`,
+  which points past the end of the full page, so a client following it skipped the dropped
+  rows (on prod, `superflow_list_projects` showed 65 of 100 projects and its cursor jumped to
+  row 100). A trimmed page now has `next_cursor: null`, the summary no longer offers that
+  cursor, and it says to call again with the same arguments and cursor and the smaller limit.
+
 ## [0.4.0] - Unreleased
 
 The MCP spec addendum (v2.1): agent findings by kind, playbooks the server serves,
