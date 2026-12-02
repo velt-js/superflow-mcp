@@ -18,7 +18,7 @@ export interface CreateServerOptions {
   logger?: Logger;
   /**
    * Where the server runs. `stdio` (default): the local package, configured by environment
-   * variables. `hosted`: mcp.usesuperflow.ai, where the person connected with OAuth, so the
+   * variables. `hosted`: api.usesuperflow.ai, where the person connected with OAuth, so the
    * wording never mentions SUPERFLOW_* variables.
    */
   surface?: "stdio" | "hosted";

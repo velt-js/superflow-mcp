@@ -6,7 +6,7 @@
     {
       "type": "url",
       "name": "superflow",
-      "url": "https://mcp.usesuperflow.ai/mcp",
+      "url": "https://api.usesuperflow.ai/mcp",
       "authorization_token": "sf_pat_YOUR_TOKEN"
     }
   ],

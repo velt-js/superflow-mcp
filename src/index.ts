@@ -23,6 +23,7 @@ import {
   loadConfig,
   resolveApiBaseUrl,
   resolveMcpUrl,
+  sessionMcpUrl,
 } from "./config.ts";
 import { createLogger, type Logger, redact } from "./lib/logger.ts";
 import { createServer } from "./server.ts";
@@ -110,11 +111,6 @@ function onShutdown(logger: Logger, close: () => Promise<void>): void {
   process.on("SIGINT", () => void shutdown("SIGINT"));
   process.on("SIGTERM", () => void shutdown("SIGTERM"));
   process.stdin.on("close", () => void shutdown("stdin closed"));
-}
-
-/** The hosted endpoint a saved sign-in belongs to: the server it signed in with, at /mcp. */
-function sessionMcpUrl(session: StoredSession | null): string {
-  return session?.authUrl ? `${session.authUrl.replace(/\/+$/, "")}/mcp` : DEFAULT_MCP_URL;
 }
 
 /** The default: a bridge that forwards every request to the hosted Superflow MCP server. */

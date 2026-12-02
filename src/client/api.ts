@@ -132,7 +132,7 @@ export interface RequestArgs {
 export interface ApiClientOptions {
   apiKey: string;
   /**
-   * The REST API base, with /v1: https://mcp.usesuperflow.ai/v1 (the function that serves the
+   * The REST API base, with /v1: https://api.usesuperflow.ai/v1 (the function that serves the
    * hosted MCP server serves the API too), or staging's
    * https://superflowmcphandler-4mfhcuyw2q-uc.a.run.app/v1.
    */

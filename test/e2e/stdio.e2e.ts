@@ -455,7 +455,7 @@ describe("startup", () => {
     const out = await run({ SUPERFLOW_API_KEY: KEY, SUPERFLOW_API_BASE_URL: "http://127.0.0.1:9/v1" });
     expect(out.code).not.toBe(0);
     expect(out.stdout).toBe("");
-    expect(out.stderr).toContain("SUPERFLOW_API_BASE_URL (http://127.0.0.1:9) and the MCP server the key or sign-in is for (https://mcp.usesuperflow.ai, the default) are different servers");
+    expect(out.stderr).toContain("SUPERFLOW_API_BASE_URL (http://127.0.0.1:9) and the MCP server the key or sign-in is for (https://api.usesuperflow.ai, the default) are different servers");
     expect(out.stderr).not.toContain(KEY);
   });
 
