@@ -255,7 +255,9 @@ export const RUN_SCOPES = ["page", "list", "site"] as const;
 export const RUN_STATUSES = ["queued", "running", "done", "failed", "partial"] as const;
 export const TERMINAL_RUN_STATUSES = ["done", "failed", "partial"] as const;
 export const FINDING_SEVERITIES = ["critical", "high", "medium", "low", "info"] as const;
-export const INTEGRATION_TYPES = ["slack", "jira", "asana", "clickup", "monday"] as const;
+export const INTEGRATION_TYPES = ["slack", "jira", "asana", "clickup", "monday", "github", "vercel"] as const;
+/** The connections a site's deploy link goes through (superflow_set_site_deploy_link). */
+export const DEPLOY_INTEGRATION_TYPES = ["github", "vercel"] as const;
 export const SLACK_TEMPLATES = ["summary", "list"] as const;
 /** Most agents one run or schedule can use (CONTRACT-P3 section 4). */
 export const MAX_RUN_AGENTS = 25;

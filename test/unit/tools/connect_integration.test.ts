@@ -22,6 +22,14 @@ describe(TOOL, () => {
     expect(recorded[0]?.body).toEqual({ type: "jira" });
   });
 
+  it("connects GitHub, named properly in the summary", async () => {
+    on("post", "/integrations/connect", ok({ type: "github", url: "https://app.usesuperflow.ai/settings/integrations", note: "Open it." }));
+    const h = await connect();
+    const result = await h.call(TOOL, { type: "github" });
+    expect(recorded[0]?.body).toEqual({ type: "github" });
+    expect(summaryOf(result)).toContain("Give the user this link to connect GitHub: https://app.usesuperflow.ai/settings/integrations.");
+  });
+
   it("stays available in read-only mode", async () => {
     on("post", "/integrations/connect", ok(link));
     const h = await connect({ readOnly: true });

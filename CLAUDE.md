@@ -104,7 +104,7 @@ playbook line in the server instructions.
   are normal results, not errors. Unit tests prove no write request goes out without confirm.
   `superflow_reject_comment` is destructive (a rejection cannot be undone): without confirm
   it reads the comment and returns it with the reason as the preview.
-- Seven tools that are not destructive also gate on `confirm: true`: `superflow_run_agents`
+- Eight tools that are not destructive also gate on `confirm: true`: `superflow_run_agents`
   (it spends AI credits; without confirm it calls the estimate and returns it as the
   preview), `superflow_mark_check_fixed` (it resolves every open finding of a check and
   spends 1 credit on the verify rescan; without confirm it reads the check and returns it as
@@ -113,7 +113,10 @@ playbook line in the server instructions.
   reads the site's monitoring and returns it as the preview), `superflow_set_form_testing`
   turning a test on (each test lands in the client's inbox as a lead; confirm also sends
   `accept_test_leads: true`), `superflow_create_api_key` (the token lands in the
-  conversation) and `superflow_set_schedule` creating a schedule or changing what or when
+  conversation), `superflow_set_site_deploy_link` linking a repository or project (each deploy
+  starts a check that spends credits; without confirm it reads the connection and the site's
+  monitoring and returns them as the preview; unlinking needs no confirm, and the API takes no
+  confirm for it) and `superflow_set_schedule` creating a schedule or changing what or when
   it runs (every run spends credits; without confirm it prices one run with the estimate and
   returns it as the preview; pausing and moving the time zone need no confirm). A credits
   refusal is explained with Settings > Billing and never retried.

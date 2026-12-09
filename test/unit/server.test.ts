@@ -116,6 +116,7 @@ const CONTRACT: Record<string, [boolean, boolean, boolean, boolean]> = {
   superflow_run_site_care: [false, false, false, true],
   superflow_get_site_care_run: [true, false, true, false],
   superflow_set_site_webhook: [false, false, true, true],
+  superflow_set_site_deploy_link: [false, false, true, true],
   superflow_get_invoices: [true, false, true, false],
 };
 
@@ -144,10 +145,10 @@ const READ_ONLY_COUNT = Object.values(CONTRACT).filter(([readOnly]) => readOnly)
 const DASHES = new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`);
 
 describe("tool registration", () => {
-  it("registers exactly the 104 contract tools", async () => {
+  it("registers exactly the 105 contract tools", async () => {
     const h = await connect();
     const { tools: listed } = await h.client.listTools();
-    expect(listed).toHaveLength(104);
+    expect(listed).toHaveLength(105);
     expect(listed.map((t) => t.name).sort()).toEqual(Object.keys(CONTRACT).sort());
   });
 

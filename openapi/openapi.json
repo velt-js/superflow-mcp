@@ -7006,7 +7006,7 @@
       },
       "patch": {
         "operationId": "updateSiteMonitoring",
-        "summary": "Change the monitoring mode, time zone, cadence or webhook report. Turning care on needs confirm=true and the agents:run scope: on a site never monitored it starts its first full check, which spends credits. Without confirm: 409 needs_confirmation with the current monitoring as preview.",
+        "summary": "Change the monitoring mode, time zone, cadence, webhook report or deploy link. Turning care on needs confirm=true and the agents:run scope: on a site never monitored it starts its first full check, which spends credits. Without confirm: 409 needs_confirmation with the current monitoring as preview.",
         "tags": [
           "projects"
         ],
@@ -7078,6 +7078,32 @@
                           "url"
                         ],
                         "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "deploy_link": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "integration": {
+                            "type": "string",
+                            "description": "A GitHub or Vercel connection: its int_ id, raw id or name, from GET /integrations. Connect one with POST /integrations/connect."
+                          },
+                          "target": {
+                            "type": "string",
+                            "description": "The GitHub repository as owner/repo, or the Vercel project id or name. Each production deploy of it starts a Site Care check of the changed pages."
+                          }
+                        },
+                        "required": [
+                          "integration",
+                          "target"
+                        ],
+                        "additionalProperties": false,
+                        "description": "The repository or project whose deploys start a Site Care check; null unlinks. Care sites only, like the webhook report."
                       },
                       {
                         "type": "null"
@@ -10219,7 +10245,9 @@
                       "jira",
                       "asana",
                       "clickup",
-                      "monday"
+                      "monday",
+                      "github",
+                      "vercel"
                     ]
                   }
                 },
@@ -13291,7 +13319,9 @@
               "jira",
               "asana",
               "clickup",
-              "monday"
+              "monday",
+              "github",
+              "vercel"
             ]
           },
           "name": {
@@ -13301,7 +13331,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "description": "Slack channel or Jira site"
+                "description": "Slack channel or Jira site; null for GitHub and Vercel deploy connections"
               },
               {
                 "type": "null"
@@ -13374,7 +13404,9 @@
               "jira",
               "asana",
               "clickup",
-              "monday"
+              "monday",
+              "github",
+              "vercel"
             ]
           },
           "url": {

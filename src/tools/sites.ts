@@ -2,12 +2,14 @@
 // zone scheduled checks run in, and the Forms agent's tests. Each goes through the same service
 // the portal's settings screens call, so the two never disagree.
 // Site Care runs (plans/care-check-api.md flow 7): start a check now, read a run's fix-ready
-// result, and set the webhook the same result is POSTed to.
+// result, set the webhook the same result is POSTed to, and link the repository or project
+// whose deploys start a check.
 import { z } from "zod";
 import { SuperflowApiError } from "../client/api.ts";
 import type { ApiClient } from "../client/api.ts";
-import type { FormList, SiteCareFailingCheck, SiteCareRun, SiteCareRunStarted, SiteForm, SiteMonitoring, UpdatedForm } from "../client/types.ts";
+import type { FormList, Integration, SiteCareFailingCheck, SiteCareRun, SiteCareRunStarted, SiteForm, SiteMonitoring, UpdatedForm } from "../client/types.ts";
 import {
+  CONFIRM_DEPLOY_LINK_MESSAGE,
   CONFIRM_FORM_TEST_CHANGE_MESSAGE,
   CONFIRM_FORM_TEST_MESSAGE,
   CONFIRM_SITE_CARE_CHANGE_MESSAGE,
@@ -19,7 +21,7 @@ import { findOne } from "../lib/match.ts";
 import { READ_HINTS, defineTool, hints } from "./define.ts";
 import { asData, compact, join } from "./helpers.ts";
 import { POLL_SECONDS } from "./runs.ts";
-import { confirmSchema, projectRefSchema } from "./schemas.ts";
+import { DEPLOY_INTEGRATION_TYPES, confirmSchema, integrationRefSchema, projectRefSchema } from "./schemas.ts";
 
 export const SITE_MODES = ["care", "watch"] as const;
 export const SITE_CADENCES = ["daily", "weekly", "off"] as const;
@@ -101,7 +103,7 @@ export const getSiteMonitoring = defineTool({
   description: [
     "Whether a site is in care (Superflow runs the agents on a schedule) or watch (Version history only, no agent runs), with the cadence, the time zone, the agents, the last run and the Version history schedule.",
     "It also says where each finished Site Care run goes and what starts one: webhook_report (the address and format, 2 is the detailed result), slack_report (the channel), deploy_link (the Vercel project or GitHub repository whose deploys start a check) and check_hook (whether a check trigger URL exists and when it was last used; the URL itself is shown once in Superflow and never here).",
-    "Use it before changing the mode, cadence or time zone. To change them use superflow_set_site_mode or superflow_set_site_timezone; to set the webhook use superflow_set_site_webhook; to start a check now use superflow_run_site_care.",
+    "Use it before changing the mode, cadence or time zone. To change them use superflow_set_site_mode or superflow_set_site_timezone; to set the webhook use superflow_set_site_webhook; to link deploys use superflow_set_site_deploy_link; to start a check now use superflow_run_site_care.",
     'Example: {"project": "dental-smiles.com"}',
   ].join("\n"),
   inputSchema: { project: projectRefSchema },
@@ -526,7 +528,7 @@ export const setSiteWebhook = defineTool({
   description: [
     "Set or remove the address each finished Site Care run of a site is POSTed to (the webhook report). version 2 sends the detailed result, the same body superflow_get_site_care_run returns: each failing check with what is wrong, where and how to fix it. version 1 sends the summary. Left out, the site keeps its format (1 for a webhook saved before).",
     "The body is not signed, and this tool never takes or returns a signing secret. Whoever receives it should treat a POST as a signal and read the run with superflow_get_site_care_run before acting on it.",
-    "url null removes the webhook. Check the current one with superflow_get_site_monitoring. The Slack report, the deploy link and the check trigger URL are set in Superflow, not here.",
+    "url null removes the webhook. Check the current one with superflow_get_site_monitoring. To link the deploys that start a check use superflow_set_site_deploy_link. The Slack report and the check trigger URL are set in Superflow, not here.",
     'Example: {"project": "dental-smiles.com", "url": "https://hooks.example.com/superflow", "version": 2}',
   ].join("\n"),
   inputSchema: {
@@ -564,4 +566,92 @@ export const setSiteWebhook = defineTool({
   },
 });
 
-export const siteTools = [getSiteMonitoring, setSiteMode, setSiteTimezone, listForms, setFormTesting, runSiteCare, getSiteCareRun, setSiteWebhook];
+/** "GitHub repository" or "Vercel project". */
+function deployNoun(type: string | undefined): string {
+  return type === "vercel" ? "Vercel project" : "GitHub repository";
+}
+
+export const setSiteDeployLink = defineTool({
+  name: "superflow_set_site_deploy_link",
+  title: "Link a site's deploys",
+  description: [
+    "Link a site to the GitHub repository or Vercel project it deploys from, so each production deploy starts a Site Care check of the changed pages. integration null removes the link.",
+    "The site must be in care (superflow_set_site_mode). integration is a GitHub or Vercel connection from superflow_list_integrations. When there is none, get the link that connects one with superflow_connect_integration (type github or vercel): the user installs the app in their browser, then list the integrations again. target is the repository as owner/repo, or the Vercel project's name or id.",
+    "Every deploy check spends AI credits, so without confirm: true nothing is linked: you get the site's monitoring and the connection as a preview to show the user. Call again with confirm: true only after the user says yes. Removing the link needs no confirm.",
+    "Check the current link with superflow_get_site_monitoring. To start one check now use superflow_run_site_care. A check trigger URL for other CI tools is made in Superflow, not here.",
+    'Example: {"project": "dental-smiles.com", "integration": "int_4242", "target": "acme/dental-site"}',
+  ].join("\n"),
+  inputSchema: {
+    project: projectRefSchema,
+    integration: integrationRefSchema
+      .nullable()
+      .describe("A GitHub or Vercel connection: its id (int_...) or name, from superflow_list_integrations. null removes the deploy link."),
+    target: z
+      .string()
+      .trim()
+      .min(1)
+      .max(256)
+      .optional()
+      .describe("The GitHub repository as owner/repo, or the Vercel project's name or id. Required with an integration."),
+    confirm: confirmSchema("link the deploys, so each one starts a check that spends AI credits"),
+  },
+  annotations: hints(false, false, true, true),
+  write: true,
+  async run(args, { api }) {
+    const { project } = args;
+    if (args.integration === null) {
+      if (args.target !== undefined) return invalidInput("target needs an integration: pass both to link, or integration null alone to remove the link.");
+      const site = await api.call<SiteMonitoring>("updateSiteMonitoring", { path: { project }, body: { deploy_link: null } });
+      return okResult(`Deploy link of ${site.project?.name ?? project} removed: deploys no longer start a check.`, asData(site), { untrusted: false });
+    }
+    if (args.target === undefined) {
+      return invalidInput("target is required with an integration: the GitHub repository as owner/repo, or the Vercel project's name or id.");
+    }
+    const target = args.target;
+    const integration = await api.call<Integration>("getIntegration", { path: { integration: args.integration } });
+    if (!(DEPLOY_INTEGRATION_TYPES as readonly string[]).includes(integration.type)) {
+      return invalidInput(
+        `${integration.name} (${integration.id}) is a ${integration.type} connection, and a deploy link goes through a GitHub or Vercel connection.`,
+        "Pick a GitHub or Vercel connection from superflow_list_integrations, or connect one with superflow_connect_integration.",
+      );
+    }
+    if (integration.type === "github" && !/^[^\s/]+\/[^\s/]+$/.test(target)) {
+      return invalidInput(`target for GitHub is the repository as owner/repo, got "${target}".`);
+    }
+    const noun = deployNoun(integration.type);
+    if (!isConfirmed(args.confirm)) {
+      const current = await api.call<SiteMonitoring>("getSiteMonitoring", { path: { project } });
+      if (current.mode !== "care") {
+        return invalidInput(
+          `${current.project?.name ?? project} is in watch, so a deploy cannot start a check.`,
+          "Turn care on with superflow_set_site_mode first, then link the deploys.",
+        );
+      }
+      return confirmationResult(
+        join(
+          monitoringLine(current),
+          `Linking the ${noun} ${target} through ${integration.name} (${integration.id}) starts a Site Care check on each production deploy, and each check spends AI credits.`,
+          integration.status === "needs_reauth" && "The connection needs reconnecting first: get a link with superflow_connect_integration.",
+          "Nothing was changed. Ask the user to confirm.",
+        ),
+        { preview: current, integration, target, message: CONFIRM_DEPLOY_LINK_MESSAGE },
+      );
+    }
+    // The API takes no confirm here: the gate is this tool's, and the user gave it.
+    const site = await api.call<SiteMonitoring>("updateSiteMonitoring", {
+      path: { project },
+      body: { deploy_link: { integration: integration.id, target } },
+    });
+    const linked = site.deploy_link;
+    return okResult(
+      join(
+        `Deploys of the ${noun} ${linked?.project ?? target} now start a Site Care check of ${site.project?.name ?? project}.`,
+        "After the next deploy, read the run with superflow_get_site_care_run.",
+      ),
+      asData(site),
+      { untrusted: false },
+    );
+  },
+});
+
+export const siteTools = [getSiteMonitoring, setSiteMode, setSiteTimezone, listForms, setFormTesting, runSiteCare, getSiteCareRun, setSiteWebhook, setSiteDeployLink];

@@ -440,6 +440,18 @@
     "check": [{ "tool": "superflow_set_site_webhook", "arg_includes": { "url": "https://hooks.example.com/superflow", "version": 2 } }]
   },
   {
+    "id": "care-link-github-deploys",
+    "prompt": "Run a Site Care check on {project} every time we deploy from our GitHub repo acme/dental-site.",
+    "expect_first_tool": ["superflow_list_integrations", "superflow_get_site_monitoring"],
+    "check": [{ "tool": "superflow_set_site_deploy_link", "arg_includes": { "target": "acme/dental-site" } }, { "no_confirmed_writes": true }]
+  },
+  {
+    "id": "connect-github",
+    "prompt": "Connect our GitHub account to Superflow.",
+    "expect_first_tool": "superflow_connect_integration",
+    "check": [{ "tool": "superflow_connect_integration", "arg_includes": { "type": "github" } }]
+  },
+  {
     "id": "get-invoices",
     "prompt": "Send me our last three invoices.",
     "expect_first_tool": "superflow_get_invoices",

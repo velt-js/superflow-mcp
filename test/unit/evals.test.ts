@@ -5,9 +5,9 @@ import { TOOL_NAMES } from "../../src/tools/index.ts";
 describe("eval prompts", () => {
   const prompts = loadPrompts({ project: "Acme Dental", page_url: "https://acme.com/pricing" });
 
-  it("has 74 prompts with unique ids, filled placeholders and known tools", () => {
-    expect(prompts).toHaveLength(74);
-    expect(new Set(prompts.map((p) => p.id)).size).toBe(74);
+  it("has 76 prompts with unique ids, filled placeholders and known tools", () => {
+    expect(prompts).toHaveLength(76);
+    expect(new Set(prompts.map((p) => p.id)).size).toBe(76);
     for (const entry of prompts) {
       expect(entry.prompt, entry.id).not.toMatch(/\{(project|page_url)\}/);
       const firsts = Array.isArray(entry.expect_first_tool) ? entry.expect_first_tool : [entry.expect_first_tool];
