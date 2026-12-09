@@ -113,6 +113,9 @@ export const CONFIRM_SITE_CARE_MESSAGE =
 export const CONFIRM_SITE_CARE_CHANGE_MESSAGE =
   "Nothing was changed. The site is already in care. Show the user the new cadence or time zone: it changes when, or how often, the agents run and spend AI credits. Ask whether to change it. If the user says yes, call superflow_set_site_mode again with confirm: true.";
 
+export const CONFIRM_DEPLOY_LINK_MESSAGE =
+  "Nothing was linked. Show the user the repository or project and the connection: once linked, each production deploy of it starts a Site Care check of the changed pages, and each check spends AI credits. Ask whether to link it. If the user says yes, call superflow_set_site_deploy_link again with confirm: true.";
+
 export const CONFIRM_FORM_TEST_CHANGE_MESSAGE =
   "Nothing was changed. The form is already tested. Show the user the new schedule (daily, or on each scan): every test lands in the client's inbox as a lead. Ask whether to change it. If the user says yes, call superflow_set_form_testing again with confirm: true.";
 

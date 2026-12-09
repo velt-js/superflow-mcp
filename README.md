@@ -10,7 +10,7 @@ Superflow is a visual feedback and AI review layer for websites. Your team, your
 |---|---|---|
 | What | `npx -y @usesuperflow/mcp`, a small bridge on your machine: stdio to your client, the hosted server behind it | `https://api.usesuperflow.ai/mcp`, nothing to install |
 | Auth | `npx -y @usesuperflow/mcp login` (browser sign-in), or an API key in `SUPERFLOW_API_KEY` | OAuth, or the same API key as a bearer token |
-| Tools | 104 tools: playbooks, checks (failing checks, site score, mark fixed, exclude, owners, reject), site settings (care or watch, time zone, form tests, Site Care checks and their webhook), comments (read, filter, search, count, export, update, resolve, reply, bulk), admin (projects, pages, members, guests, statuses, tags, workspace, review links, notifications, API keys, billing and invoices), and agents, runs, schedules and integrations | Workspace, project, agent, analytics and team tools |
+| Tools | 105 tools: playbooks, checks (failing checks, site score, mark fixed, exclude, owners, reject), site settings (care or watch, time zone, form tests, Site Care checks, their webhook and the GitHub or Vercel deploys that start them), comments (read, filter, search, count, export, update, resolve, reply, bulk), admin (projects, pages, members, guests, statuses, tags, workspace, review links, notifications, API keys, billing and invoices), and agents, runs, schedules and integrations | Workspace, project, agent, analytics and team tools |
 | Best for | Claude Code, Claude Desktop, Cursor, Gemini CLI | claude.ai, ChatGPT, the Claude API, any remote client |
 
 Both give the same tools, because the local package forwards every request to the hosted server (see [How the local package works](#how-the-local-package-works)). You can use both at once.
@@ -226,6 +226,7 @@ A check is one kind of problem the agents look for (`link-broken`, `image-alt`, 
 | `superflow_run_site_care` | Starts a Site Care check now on the pages changed since the last one (care sites only, one at a time, 10 an hour per site). |
 | `superflow_get_site_care_run` | A Site Care run's result: each failing check with findings that say what is wrong, where and how to fix it. |
 | `superflow_set_site_webhook` | Sets or removes the address each finished Site Care run is POSTed to, as the summary or the detailed result. |
+| `superflow_set_site_deploy_link` | Links a site to the GitHub repository or Vercel project it deploys from, so each production deploy starts a Site Care check. Asks first: each check spends credits. |
 
 Resolving or marking a check fixed is a claim: a rescan verifies it, and a problem that is still there comes back as an open finding. `superflow_resolve_comment` and `superflow_update_comment` say when they queued that rescan.
 
@@ -321,7 +322,7 @@ Tags are workspace-wide and live on the comments: a tag exists while some commen
 |---|---|
 | `superflow_list_integrations` | Connected tools: Slack, Jira, Asana, ClickUp, Monday. |
 | `superflow_get_integration` | One connection and whether it still works. |
-| `superflow_connect_integration` | A link the user opens to connect a tool. The assistant cannot finish the sign-in. |
+| `superflow_connect_integration` | A link the user opens to connect a tool, GitHub and Vercel included. The assistant cannot finish the sign-in or the app install. |
 | `superflow_push_comment` | Create a Jira issue or a task from a comment, and link it on the comment. Needs `project_key`; a comment already in that tool returns its link and creates nothing. |
 | `superflow_post_to_slack` | Post a message, with comments, to a Slack channel (needs confirm). |
 
@@ -437,7 +438,7 @@ The earlier address, `https://mcp.usesuperflow.ai/mcp`, keeps working. A connect
 
 ### Hosted tools
 
-These are the hosted server's first 20 tools. They are being replaced by the package tool set, the 104 tools under [Tools](#tools), on the hosted server and so through the local package too. Until a workspace has the package tool set, the local package forwards these 20.
+These are the hosted server's first 20 tools. They are being replaced by the package tool set, the 105 tools under [Tools](#tools), on the hosted server and so through the local package too. Until a workspace has the package tool set, the local package forwards these 20.
 
 | Area | Tool | Scope | What it does |
 |---|---|---|---|

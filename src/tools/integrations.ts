@@ -1,5 +1,5 @@
-// Integration tools: connected tools (Slack, Jira, Asana, ClickUp, Monday), connecting one,
-// pushing a comment to a tracker, and posting to Slack.
+// Integration tools: connected tools (Slack, Jira, Asana, ClickUp, Monday, and the GitHub and
+// Vercel deploy connections), connecting one, pushing a comment to a tracker, and posting to Slack.
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type {
@@ -35,6 +35,8 @@ const TYPE_LABELS: Record<string, string> = {
   asana: "Asana",
   clickup: "ClickUp",
   monday: "Monday",
+  github: "GitHub",
+  vercel: "Vercel",
 };
 
 function typeLabel(type: string | undefined): string {
@@ -51,8 +53,8 @@ export const listIntegrations = defineTool({
   name: "superflow_list_integrations",
   title: "List integrations",
   description: [
-    "List the tools connected to the workspace (Slack, Jira, Asana, ClickUp, Monday): each connection's id, the Slack channel or the tool's site, and whether it still works or needs reconnecting.",
-    "Use it to find the integration id for superflow_push_comment or superflow_post_to_slack. To connect a new tool use superflow_connect_integration.",
+    "List the tools connected to the workspace (Slack, Jira, Asana, ClickUp, Monday, and the GitHub and Vercel deploy connections): each connection's id, the Slack channel or the tool's site, and whether it still works or needs reconnecting.",
+    "Use it to find the integration id for superflow_push_comment, superflow_post_to_slack or superflow_set_site_deploy_link (GitHub and Vercel). To connect a new tool use superflow_connect_integration.",
     "Example: {}",
   ].join("\n"),
   inputSchema: {},
@@ -103,13 +105,13 @@ export const connectIntegration = defineTool({
   name: "superflow_connect_integration",
   title: "Connect a tool",
   description: [
-    "Get a link to the Superflow page that connects Slack, Jira, Asana, ClickUp or Monday to the workspace. The user opens it in a browser where they are signed in to Superflow and signs in to the tool there. This server cannot finish the sign-in itself, and nothing is connected until the user does.",
-    "Use it when superflow_push_comment or superflow_post_to_slack needs a tool that is not connected, or when a connection needs reconnecting. Afterwards check with superflow_list_integrations.",
+    "Get a link to the Superflow page that connects Slack, Jira, Asana, ClickUp, Monday, GitHub or Vercel to the workspace. The user opens it in a browser where they are signed in to Superflow and signs in to the tool there (for GitHub, installs the Superflow GitHub App on the repositories they pick). This server cannot finish the sign-in or the install itself, and nothing is connected until the user does.",
+    "Use it when superflow_push_comment, superflow_post_to_slack or superflow_set_site_deploy_link needs a tool that is not connected, or when a connection needs reconnecting. Afterwards check with superflow_list_integrations.",
     "Disconnecting is done in the Superflow portal, not here.",
     'Example: {"type": "jira"}',
   ].join("\n"),
   inputSchema: {
-    type: z.enum(INTEGRATION_TYPES).describe("The tool to connect: slack, jira, asana, clickup or monday."),
+    type: z.enum(INTEGRATION_TYPES).describe("The tool to connect: slack, jira, asana, clickup, monday, github or vercel."),
   },
   annotations: READ_HINTS,
   write: false,

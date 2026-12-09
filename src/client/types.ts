@@ -869,13 +869,13 @@ export interface DeleteScheduleResponse {
   id: string;
 }
 
-export type IntegrationType = "slack" | "jira" | "asana" | "clickup" | "monday";
+export type IntegrationType = "slack" | "jira" | "asana" | "clickup" | "monday" | "github" | "vercel";
 
 export interface Integration {
   id: string;
   type: IntegrationType;
   name: string;
-  /** Slack channel or Jira site. */
+  /** Slack channel or Jira site; null for GitHub and Vercel. */
   detail: string | null;
   status: "connected" | "needs_reauth";
   connected_at: string | null;
