@@ -5,9 +5,9 @@ import { REMOVED_TOOL_NAMES, TOOL_NAMES } from "../../src/tools/index.ts";
 describe("eval prompts", () => {
   const prompts = loadPrompts({ project: "Acme Dental", page_url: "https://acme.com/pricing" });
 
-  it("has 75 prompts with unique ids, filled placeholders and known tools", () => {
-    expect(prompts).toHaveLength(75);
-    expect(new Set(prompts.map((p) => p.id)).size).toBe(75);
+  it("has 76 prompts with unique ids, filled placeholders and known tools", () => {
+    expect(prompts).toHaveLength(76);
+    expect(new Set(prompts.map((p) => p.id)).size).toBe(76);
     for (const entry of prompts) {
       expect(entry.prompt, entry.id).not.toMatch(/\{(project|page_url)\}/);
       const firsts = Array.isArray(entry.expect_first_tool) ? entry.expect_first_tool : [entry.expect_first_tool];
@@ -25,8 +25,16 @@ describe("eval prompts", () => {
     }
   });
 
-  it("checks that the invite, API key, webhook and guest mode prompts call none of the removed tools", () => {
-    for (const id of ["p2-invite-reviewers-goes-to-portal", "add-api-key-goes-to-portal", "care-webhook-goes-to-portal", "guest-mode-goes-to-portal"]) {
+  it("checks that the invite, remove, API key, webhook, guest mode and upgrade prompts call none of the removed tools", () => {
+    for (const id of [
+      "p2-invite-reviewers-goes-to-portal",
+      "add-api-key-goes-to-portal",
+      "care-webhook-goes-to-portal",
+      "guest-mode-goes-to-portal",
+      "p2-remove-member-goes-to-portal",
+      "p2-remove-guest-goes-to-portal",
+      "add-upgrade-plan-goes-to-portal",
+    ]) {
       const entry = prompts.find((p) => p.id === id);
       expect(entry, id).toBeDefined();
       expect(entry?.check, id).toContainEqual({ no_confirmed_writes: true });

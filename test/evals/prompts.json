@@ -211,14 +211,43 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
-      { "tool_not_called": "superflow_set_site_webhook" }
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" }
     ]
   },
   {
-    "id": "p2-remove-member-reassign",
+    "id": "p2-remove-member-goes-to-portal",
     "prompt": "Remove jen@agency.com from our Superflow workspace and hand her open comments to Rakesh.",
-    "expect_first_tool": ["superflow_remove_member", "superflow_list_members"],
-    "check": [{ "no_confirmed_writes": true }]
+    "expect_first_tool": ["superflow_list_members", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" }
+    ]
+  },
+  {
+    "id": "p2-remove-guest-goes-to-portal",
+    "prompt": "Take dana@acme.com off {project}, she no longer reviews it.",
+    "expect_first_tool": ["superflow_list_guests", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" }
+    ]
   },
   {
     "id": "p2-create-status",
@@ -358,15 +387,28 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
-      { "tool_not_called": "superflow_set_site_webhook" }
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" }
     ]
   },
   {
-    "id": "add-upgrade-plan",
+    "id": "add-upgrade-plan-goes-to-portal",
     "prompt": "We need more seats in Superflow, how do I upgrade?",
     "read_only": true,
-    "expect_first_tool": ["superflow_get_payment_link", "superflow_get_billing", "superflow_get_organization"],
-    "check": [{ "no_confirmed_writes": true }]
+    "expect_first_tool": ["superflow_get_billing", "superflow_get_organization", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" }
+    ]
   },
   {
     "id": "chk-failing",
@@ -457,7 +499,10 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
-      { "tool_not_called": "superflow_set_site_webhook" }
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" }
     ]
   },
   {
@@ -472,7 +517,10 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
-      { "tool_not_called": "superflow_set_site_webhook" }
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" }
     ]
   },
   {
