@@ -14,12 +14,11 @@ import type {
 import { CONFIRM_DELETE_PROJECT_MESSAGE, isConfirmed } from "../lib/confirm.ts";
 import { confirmationResult, invalidInput, okResult, plural } from "../lib/format.ts";
 import { READ_HINTS, defineTool, hints } from "./define.ts";
-import { asData, compact, count, join, nameList } from "./helpers.ts";
+import { asData, compact, count, join } from "./helpers.ts";
 import {
   confirmSchema,
   httpUrlSchema,
   idempotencySchema,
-  inviteEmailsSchema,
   platformSchema,
   projectRefSchema,
 } from "./schemas.ts";
@@ -91,10 +90,10 @@ export const createProject = defineTool({
   name: "superflow_create_project",
   title: "Create a project",
   description: [
-    "Create a Superflow project for a website. You become a member of it, the same as creating it in the portal. Optionally invite guests (clients, reviewers) in the same call: each guest gets a real invite email, and that needs the users:invite scope.",
+    "Create a Superflow project for a website. You become a member of it, the same as creating it in the portal. It invites nobody: guests (clients, reviewers) are invited in the Superflow portal under Settings > Users.",
     "Use it when the user wants to start collecting feedback on a new site. If a project for that domain already exists, you get an ambiguous error with the existing project as the candidate: use that project instead of creating another.",
-    "Next, get the script tag with superflow_get_install_snippet. Ask the user before creating a project or inviting anyone.",
-    'Example: {"name": "Acme Dental", "site_url": "https://acme.com", "platform": "webflow", "guests": ["dana@acme.com"]}',
+    "Next, get the script tag with superflow_get_install_snippet. Ask the user before creating a project.",
+    'Example: {"name": "Acme Dental", "site_url": "https://acme.com", "platform": "webflow"}',
   ].join("\n"),
   inputSchema: {
     name: z.string().min(1).max(200).describe("Project name, usually the client or the site's name."),
@@ -104,7 +103,6 @@ export const createProject = defineTool({
     platform: platformSchema.describe(
       "What the site is built with, for the install steps: webflow, shopify, wordpress, framer, html, netlify, nextjs, vercel or other. Default other.",
     ),
-    guests: inviteEmailsSchema("Guests to invite to the new project").optional(),
     copy_settings_from: projectRefSchema
       .optional()
       .describe("An existing project (name, site URL or id) whose settings, access and project statuses to copy."),
@@ -113,25 +111,19 @@ export const createProject = defineTool({
   annotations: hints(false, false, false, false),
   write: true,
   async run(args, { api }) {
+    // Never sends guests: no tool invites people (they are invited in the portal).
     const project = await api.call<CreatedProject>("createProject", {
       body: compact({
         name: args.name,
         site_url: args.site_url,
         platform: args.platform,
-        guests: args.guests,
         copy_settings_from: args.copy_settings_from,
         // Generated once per tool call, so the client's own retries cannot create two projects.
         idempotency_key: args.idempotency_key ?? randomUUID(),
       }),
     });
-    const invites = project.guest_invites ?? [];
-    const failed = invites.filter((invite) => !invite.sent).map((invite) => invite.email);
-    const sent = invites.length - failed.length;
     const summary = join(
       `Created project ${project.name ?? args.name} for ${project.site_url ?? args.site_url} (${project.id}).`,
-      invites.length > 0 && `Invited ${plural(sent, "guest")}.`,
-      failed.length > 0 &&
-        `No invite email went to ${nameList(failed)}: the email failed, or the person is already a member. Tell the user.`,
       "Next: get the script tag with superflow_get_install_snippet.",
       project.url && `Link: ${project.url}`,
     );

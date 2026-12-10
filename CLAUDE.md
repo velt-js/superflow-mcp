@@ -138,8 +138,8 @@ playbook line in the server instructions.
   (`POLL_SECONDS` in `src/tools/runs.ts`, shared with the prompts).
 - `superflow_estimate_run` and `superflow_connect_integration` are POSTs that only read,
   so they are read-only tools (`write: false`) and stay in read-only mode.
-- `superflow_create_project` with `guests` sends real invite email, and its description says
-  so. Creates send a generated `idempotency_key` when the caller gave none.
+- No tool takes emails to invite: `superflow_create_project` has no `guests` input and never
+  sends one. Creates send a generated `idempotency_key` when the caller gave none.
 - Results: `okResult(summary, data)`. One-line summary, the untrusted-content notice when
   comment text is present, then the JSON. Text is capped at 30,000 characters.
 - `idempotency_key`: generated per call for create comment, add reply, create project,

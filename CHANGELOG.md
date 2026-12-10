@@ -57,6 +57,8 @@ The npm package is published from CI, under the `@usesuperflow` scope.
   Settings > Integrations > API keys, review links in the project's share settings, the
   webhook in the site's Site Care settings. The REST routes stay. Descriptions, the server
   instructions, the `onboard_client` prompt and the `onboard_agency` playbook now point there.
+- The `guests` input of `superflow_create_project`, for the same reason: no tool invites
+  people, and the tool never sends `guests` to the API.
 
 ### Fixed
 - A list page cut down to fit the 30,000 character answer cap kept the API's `next_cursor`,

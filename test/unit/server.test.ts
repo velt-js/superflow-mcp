@@ -258,10 +258,12 @@ describe("tool registration", () => {
     }
   });
 
-  it("says in create_project's description that its guest invites send real email", async () => {
+  it("says in create_project's description that it invites nobody, and gives it no guests input", async () => {
     const h = await connect();
     const { tools: listed } = await h.client.listTools();
-    expect(listed.find((t) => t.name === "superflow_create_project")?.description).toMatch(/real invite email/);
+    const create = listed.find((t) => t.name === "superflow_create_project");
+    expect(create?.description).toContain("It invites nobody");
+    expect(Object.keys(create?.inputSchema.properties ?? {})).not.toContain("guests");
   });
 
   it("never lists the removed invite, API key, review link and site webhook tools, in either mode", async () => {

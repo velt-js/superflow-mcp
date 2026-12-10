@@ -43,11 +43,10 @@ The assistant asks before it writes. Bulk changes are a dry run first.
 
 ## Running the workspace
 
-These use the admin tools. Guests named on a new project get a real invite email, and
-deletes, removals and merges show a preview first. Other invites are sent from the
-Superflow portal (Settings > Users).
+These use the admin tools. Deletes, removals and merges show a preview first. No tool
+sends an invite: people are invited in the Superflow portal (Settings > Users).
 
-- Create a project for client Northwind at northwind-dental.com on Webflow, invite dana@northwind-dental.com, and give me the install snippet.
+- Create a project for client Northwind at northwind-dental.com on Webflow and give me the install snippet.
 - Is the Superflow snippet live on acme.com yet?
 - Turn on guest comments for Acme, but make guests sign in.
 - Add staging.acme.com as an extra domain for Acme.

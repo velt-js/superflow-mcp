@@ -116,7 +116,7 @@ More examples: [`examples/`](examples/).
 3. Create a key, give it a name (for example `Cursor on my laptop`), and pick the scopes for what the assistant should do:
    - Comments: `comments:read`, `comments:write` and `projects:read`.
    - Admin tools: `projects:write` (projects, pages, install checks, statuses, tags, review links),
-     `users:invite` (invite guests when creating a project), `users:write` (remove members and guests),
+     `users:invite` (post a comment as an existing project guest), `users:write` (remove members and guests),
      `workspace:read` (workspace, credit usage, activity, your notification settings) and
      `workspace:write` (rename the workspace, change your notification settings).
    - Agents: `agents:read` (agents, packs, estimates, runs, schedules), `agents:write` (create,
@@ -151,8 +151,8 @@ own.
 - It asks for the scopes the tools need: `workspace:read`, `projects:read`, `projects:write`,
   `agents:read`, `agents:run`, `agents:write`, `analytics:read`, `comments:read`,
   `comments:write`, `integrations:read`, `integrations:write` and `ingest`. Untick any on the
-  consent screen. Four are left out, so you ask for them by name: `users:invite` (sends real
-  invite email), `users:write` (removes members and guests), `workspace:write` (revokes API
+  consent screen. Four are left out, so you ask for them by name: `users:invite` (posts comments
+  as an existing project guest), `users:write` (removes members and guests), `workspace:write` (revokes API
   keys, renames the workspace) and `users:read` (no tool needs it).
 - `--scope` replaces that list, to narrow it or to add one of the four. Name every scope you
   want, separated by spaces or commas. A sign-in's scopes cannot be changed afterwards: run
@@ -258,7 +258,7 @@ Resolving or marking a check fixed is a claim: a rescan verifies it, and a probl
 | Tool | What it does |
 |---|---|
 | `superflow_get_project` | One project: install status, counts, statuses and settings. |
-| `superflow_create_project` | Create a project for a site, optionally inviting guests (sends email). |
+| `superflow_create_project` | Create a project for a site. It invites nobody. |
 | `superflow_update_project` | Rename, change settings (guest comments, toolbar, commenting) or add domains. |
 | `superflow_archive_project` | Archive a project. Nothing is deleted. |
 | `superflow_unarchive_project` | Bring an archived project back. |
@@ -388,7 +388,7 @@ The server also ships eleven prompts (`triage`, `fix`, `push_my_review`, `onboar
 10. Draft a client update for Acme covering what was closed this week.
 11. Export every resolved comment on Acme from last week as a CSV.
 12. What is our median time to first reply on client comments, week by week?
-13. Create a project for client Northwind at northwind-dental.com on Webflow, invite dana@northwind-dental.com, and give me the install snippet.
+13. Create a project for client Northwind at northwind-dental.com on Webflow and give me the install snippet.
 14. Is the Superflow snippet live on acme.com yet?
 15. How many member seats do we have left, and which agent used the most AI credits this month?
 16. Merge the tag "Copy text" into "copy", then add an "In review" status on Acme.
@@ -402,7 +402,7 @@ More in [`examples/prompts.md`](examples/prompts.md).
 ### Safety
 
 - Deletes, removals, tag merges and review link revokes need `confirm: true`. Without it the tool only reads and shows what would happen. Deleting a comment, a project, or a page with its comments is permanent: nothing can be restored.
-- Guests named on a new project get a real invite email. The assistant is told to ask you first. Every other invite is sent from the Superflow portal (Settings > Users).
+- No tool sends an invite. Members and guests are invited in the Superflow portal (Settings > Users).
 - A review link makes a project visible to anyone who has the link.
 - Agent runs spend AI credits. The assistant prices the run with `superflow_estimate_run`, shows you the credits and asks; `superflow_run_agents` starts nothing without `confirm: true`. When the balance is too low it tells you how to add credits and does not retry.
 - Pushing a comment creates a real issue or task in your Jira, Asana, ClickUp or Monday, and a Slack post is seen by everyone in the channel. The assistant asks first, and a Slack post needs `confirm: true`.
@@ -474,7 +474,7 @@ Invites are sent from the Superflow portal (Settings > Users), not from a tool.
 | `comments:read` | Read comments, replies, statuses, tags and agent findings. |
 | `comments:write` | Create, update, resolve, reply to and delete comments (local package and REST API). |
 | `analytics:read` | Read team, people and all-time analytics. |
-| `users:invite` | Send workspace and project invitations, and post as a project guest. |
+| `users:invite` | Post a comment as an existing project guest. With the REST API also: send workspace and project invitations (no MCP tool does). |
 | `users:write` | Remove members and guests (local package and REST API). |
 | `workspace:write` | Rename the workspace and change your own notification settings (local package and REST API). |
 | `integrations:read` | Read connected tools (local package and REST API). |

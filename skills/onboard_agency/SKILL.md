@@ -28,8 +28,8 @@ Call `superflow_list_projects` with the site's domain as `query`.
 
 - A project for the site exists: use it, and tell the user you found it.
 - None: **Stop:** show the project you will create (the name, from the domain unless they gave
-  one, and the full URL) and ask for a yes. Then call `superflow_create_project` without
-  `guests`. If it answers `ambiguous` with an existing project, use that one.
+  one, and the full URL) and ask for a yes. Then call `superflow_create_project`. If it
+  answers `ambiguous` with an existing project, use that one.
 
 Do not invite anyone here. Inviting the client sends real email, and it is done in the
 Superflow portal; mention it at the end.

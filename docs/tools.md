@@ -1019,23 +1019,22 @@ Example:
 
 **Create a project**
 
-Create a Superflow project for a website. You become a member of it, the same as creating it in the portal. Optionally invite guests (clients, reviewers) in the same call: each guest gets a real invite email, and that needs the users:invite scope.
+Create a Superflow project for a website. You become a member of it, the same as creating it in the portal. It invites nobody: guests (clients, reviewers) are invited in the Superflow portal under Settings > Users.
 Use it when the user wants to start collecting feedback on a new site. If a project for that domain already exists, you get an ambiguous error with the existing project as the candidate: use that project instead of creating another.
-Next, get the script tag with superflow_get_install_snippet. Ask the user before creating a project or inviting anyone.
+Next, get the script tag with superflow_get_install_snippet. Ask the user before creating a project.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `name` | string | yes | Project name, usually the client or the site's name. |
 | `site_url` | string | yes | The site's full URL with http or https, for example https://acme.com. One project per domain, and it cannot change later. |
 | `platform` | `webflow`, `shopify`, `wordpress`, `framer`, `html`, `netlify`, `nextjs`, `vercel`, `other` | no | What the site is built with, for the install steps: webflow, shopify, wordpress, framer, html, netlify, nextjs, vercel or other. Default other. |
-| `guests` | array of string | no | Guests to invite to the new project: 1 to 10 email addresses. Each one gets a real invite email. |
 | `copy_settings_from` | string | no | An existing project (name, site URL or id) whose settings, access and project statuses to copy. |
 | `idempotency_key` | string | no | Optional key so a retried call is not applied twice. Same key within 24 hours returns the first result. After a timeout, pass the idempotency_key the error returned. |
 
 Example:
 
 ```json
-{"name":"Acme Dental","site_url":"https://acme.com","platform":"webflow","guests":["dana@acme.com"]}
+{"name":"Acme Dental","site_url":"https://acme.com","platform":"webflow"}
 ```
 
 ## superflow_update_project

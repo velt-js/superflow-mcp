@@ -10,44 +10,52 @@ const created = {
   install_status: "not_installed",
   open_comment_count: 0,
   total_comment_count: 0,
-  guest_invites: [{ email: "dana@acme.com", sent: true }],
+  guest_invites: [],
 };
 
 describe(TOOL, () => {
-  it("creates the project with guests and a generated idempotency key", async () => {
+  it("creates the project with a generated idempotency key", async () => {
     on("post", "/projects", ok(created, 201));
     const h = await connect();
     const result = await h.call(TOOL, {
       name: "Acme Dental",
       site_url: "https://acme.com",
       platform: "webflow",
-      guests: ["dana@acme.com"],
     });
     expect(result.isError).toBeFalsy();
     expect(data(result)).toEqual(created);
     expect(summaryOf(result)).toBe(
-      `Created project Acme Dental for https://acme.com (prj_1a2b). Invited 1 guest. Next: get the script tag with superflow_get_install_snippet. Link: ${project.url}`,
+      `Created project Acme Dental for https://acme.com (prj_1a2b). Next: get the script tag with superflow_get_install_snippet. Link: ${project.url}`,
     );
     const body = recorded[0]?.body as Record<string, unknown>;
-    expect(body).toMatchObject({ name: "Acme Dental", site_url: "https://acme.com", platform: "webflow", guests: ["dana@acme.com"] });
+    expect(body).toMatchObject({ name: "Acme Dental", site_url: "https://acme.com", platform: "webflow" });
     expect(typeof body.idempotency_key).toBe("string");
     expect(body).not.toHaveProperty("copy_settings_from");
+    expect(body).not.toHaveProperty("guests");
   });
 
-  it("keeps a given idempotency key and says when an invite email was not sent", async () => {
-    on("post", "/projects", ok({ ...created, guest_invites: [{ email: "dana@acme.com", sent: false }] }, 201));
+  it("keeps a given idempotency key and copy_settings_from", async () => {
+    on("post", "/projects", ok(created, 201));
     const h = await connect();
-    const result = await h.call(TOOL, {
+    await h.call(TOOL, {
       name: "Acme Dental",
       site_url: "http://acme.com/",
-      guests: ["dana@acme.com"],
       copy_settings_from: "Acme Labs",
       idempotency_key: "k-1",
     });
     expect(recorded[0]?.body).toMatchObject({ idempotency_key: "k-1", copy_settings_from: "Acme Labs" });
-    expect(summaryOf(result)).toContain(
-      "Invited 0 guests. No invite email went to dana@acme.com: the email failed, or the person is already a member.",
-    );
+  });
+
+  it("has no guests input and never sends guests to the API, even when a caller passes them", async () => {
+    on("post", "/projects", ok(created, 201));
+    const h = await connect();
+    const { tools } = await h.client.listTools();
+    const schema = tools.find((t) => t.name === TOOL)?.inputSchema;
+    expect(Object.keys(schema?.properties ?? {})).not.toContain("guests");
+    expect(JSON.stringify(schema)).not.toMatch(/invite/i);
+    await h.call(TOOL, { name: "Acme Dental", site_url: "https://acme.com", guests: ["dana@acme.com"] });
+    for (const request of recorded) expect(request.body as Record<string, unknown>).not.toHaveProperty("guests");
+    expect(JSON.stringify(recorded.map((r) => r.body))).not.toContain("dana@acme.com");
   });
 
   it("retries a 503 because the request carries an idempotency key", async () => {
@@ -78,13 +86,6 @@ describe(TOOL, () => {
     for (const site_url of ["acme.com", "ftp://acme.com"]) {
       expect(errorOf(await h.call(TOOL, { name: "Acme", site_url })).code).toBe("invalid");
     }
-    expect(recorded).toHaveLength(0);
-  });
-
-  it("rejects a bad guest email before calling the API", async () => {
-    const h = await connect();
-    const result = await h.call(TOOL, { name: "Acme", site_url: "https://acme.com", guests: ["not-an-email"] });
-    expect(errorOf(result).code).toBe("invalid");
     expect(recorded).toHaveLength(0);
   });
 
