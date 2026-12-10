@@ -48,7 +48,7 @@ sends an invite: people are invited in the Superflow portal (Settings > Users).
 
 - Create a project for client Northwind at northwind-dental.com on Webflow and give me the install snippet.
 - Is the Superflow snippet live on acme.com yet?
-- Turn on guest comments for Acme, but make guests sign in.
+- Hide the Superflow toolbar on Acme's site. (Guest mode is turned on in the Superflow portal, not from the assistant.)
 - Add staging.acme.com as an extra domain for Acme.
 - Who are the guests on Acme? Remove the one from the old agency.
 - Remove Jen from the workspace and hand her open comments to Rakesh.

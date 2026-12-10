@@ -105,7 +105,9 @@ export const createProject = defineTool({
     ),
     copy_settings_from: projectRefSchema
       .optional()
-      .describe("An existing project (name, site URL or id) whose settings, access and project statuses to copy."),
+      .describe(
+        "An existing project (name, site URL or id) to copy from. It copies that project's settings (commenting, toolbar, query strings as pages, and its guest mode: whether guests can comment and whether they must sign in) and its project statuses. It copies no people: members and guests stay on the old project.",
+      ),
     idempotency_key: idempotencySchema,
   },
   annotations: hints(false, false, false, false),
@@ -131,16 +133,11 @@ export const createProject = defineTool({
   },
 });
 
+// No guest mode fields (guest_comments, guest_sign_in): opening a project to guests is done in
+// the Superflow portal, never with a tool. Unknown fields are dropped by the schema, so a call
+// that passes them sends nothing about guest mode. superflow_get_project still reads them.
 const settingsSchema = z
   .object({
-    guest_comments: z
-      .boolean()
-      .optional()
-      .describe("true: guests can see and add comments (the project is public). false: login required, only your team. Needs a plan with guest mode."),
-    guest_sign_in: z
-      .boolean()
-      .optional()
-      .describe("true: guests can comment without signing in. Only matters when guest_comments is true."),
     comments_disabled: z.boolean().optional().describe("true: nobody can add comments on the site. false: commenting is on."),
     toolbar_enabled: z.boolean().optional().describe("false: hide the Superflow toolbar on the site. true: show it."),
     query_params_as_pages: z
@@ -154,10 +151,10 @@ export const updateProject = defineTool({
   name: "superflow_update_project",
   title: "Update a project",
   description: [
-    "Change a project: rename it, change its settings (guest comments, guest sign-in, turn commenting off, show or hide the toolbar, query strings as pages), or add extra domains.",
+    "Change a project: rename it, change its settings (turn commenting off, show or hide the toolbar, query strings as pages), or add extra domains.",
     "The site URL cannot change because a project is tied to its domain: create a new project for a different domain, or add hosts like a staging site with add_domains.",
-    `Turning guest comments on needs a plan with guest mode. ${previewLock("settings changes")} To archive use superflow_archive_project. Ask the user before changing settings.`,
-    'Example: {"project": "Acme Dental", "settings": {"guest_comments": true, "guest_sign_in": false}, "add_domains": ["https://staging.acme.com"]}',
+    `Guest mode (guest comments and guest sign-in, which open the project to guests) is not changed with a tool: the user changes it in the Superflow portal, in the project's settings. To read it use superflow_get_project. ${previewLock("settings changes")} To archive use superflow_archive_project. Ask the user before changing settings.`,
+    'Example: {"project": "Acme Dental", "settings": {"toolbar_enabled": true, "query_params_as_pages": false}, "add_domains": ["https://staging.acme.com"]}',
   ].join("\n"),
   inputSchema: {
     project: projectRefSchema,
@@ -178,7 +175,7 @@ export const updateProject = defineTool({
     if (args.name === undefined && !hasSettings && args.add_domains === undefined) {
       return invalidInput(
         "Nothing to change. Give name, settings or add_domains.",
-        "The site URL cannot change: create a new project for a different domain, or use add_domains.",
+        "The site URL cannot change: create a new project for a different domain, or use add_domains. Guest mode (guest comments, guest sign-in) is changed in the Superflow portal, not with a tool.",
       );
     }
     const project = await api.call<Project>("updateProject", {

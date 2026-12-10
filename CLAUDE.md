@@ -125,7 +125,11 @@ playbook line in the server instructions.
   outside address. The REST routes stay (the portal uses them); the tools were removed and
   descriptions send the user to the portal (Settings > Users, Settings > Integrations > API
   keys, the project's share settings, the site's Site Care settings). Do not add them back.
-  `test/unit/server.test.ts` checks tools/list never lists them.
+  `test/unit/server.test.ts` checks tools/list never lists them, and the bridge drops them from a
+  hosted tools/list and refuses a call to one (`REMOVED_TOOL_NAMES` in `src/tools/index.ts`).
+- No tool turns on guest mode (opens a project to guests): `superflow_update_project` has no
+  `guest_comments` or `guest_sign_in` setting, the schema drops them, and its description sends
+  the user to the project's settings in the portal. `superflow_get_project` still reads them.
 - A gate never adds `confirm` (or `accept_test_leads`) to an API call on the user's behalf.
   When the call would change nothing (care on a site already in care with the same cadence
   and time zone, a form test already on the same way), the tool sends no write and says

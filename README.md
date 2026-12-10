@@ -259,7 +259,7 @@ Resolving or marking a check fixed is a claim: a rescan verifies it, and a probl
 |---|---|
 | `superflow_get_project` | One project: install status, counts, statuses and settings. |
 | `superflow_create_project` | Create a project for a site. It invites nobody. |
-| `superflow_update_project` | Rename, change settings (guest comments, toolbar, commenting) or add domains. |
+| `superflow_update_project` | Rename, change settings (toolbar, commenting, query strings as pages) or add domains. Guest mode is changed in the Superflow portal. |
 | `superflow_archive_project` | Archive a project. Nothing is deleted. |
 | `superflow_unarchive_project` | Bring an archived project back. |
 | `superflow_delete_project` | Delete a project for good, with its comments (needs confirm). |
@@ -284,10 +284,10 @@ Resolving or marking a check fixed is a claim: a rescan verifies it, and a probl
 | `superflow_list_activity` | Changes made through the API, newest first. |
 | `superflow_list_review_links` | Active public review links. |
 | `superflow_revoke_review_link` | Turn a review link off (needs confirm). |
-
-Inviting members or guests, creating a review link and setting a site's webhook report are done in the Superflow portal, not with a tool: invites under Settings > Users, review links in the project's share settings, and the webhook in the site's Site Care settings. The tools that did these were removed because they grant access or send a site's data to an outside address.
 | `superflow_get_notification_settings` | Your own digest, inbox and email settings. |
 | `superflow_update_notification_settings` | Change your own notification settings. |
+
+Inviting members or guests, creating a review link, turning on guest mode (opening a project to guests) and setting a site's webhook report are done in the Superflow portal, not with a tool: invites under Settings > Users, review links in the project's share settings, guest mode in the project's settings, and the webhook in the site's Site Care settings. The tools that did these were removed, and `superflow_update_project` no longer takes the guest mode settings, because these grant access or send a site's data to an outside address. `superflow_get_project` still reads a project's guest mode.
 
 Tags are workspace-wide and live on the comments: a tag exists while some comment carries it, and putting a new name on a comment creates it. Give tags by name; a `tag_` id works only for a tag already on the comment, and a color given with a name colors that comment's copy only, so one tag can show two colors. Tags are visible to everyone who can see the comment, clients and review-link viewers included, so do not put private notes in tags. `superflow_list_tags` reads up to 10,000 comments a page and pages on with `next_cursor`; a tag can show on several pages. Renaming, recoloring, deleting or merging a tag rewrites at most 500 comments a call: the assistant goes on with the `next_cursor` of each answer until it is null, and makes at most one retry pass for comments that could not be rewritten. The delete and merge previews count with the same paging, and the change itself starts from the first comment. Comments counted in `failed` then could not be changed (on a project with more than 1,000 comments, only the newest 1,000 can be), and the rewritten comments show as just updated.
 
@@ -403,6 +403,7 @@ More in [`examples/prompts.md`](examples/prompts.md).
 
 - Deletes, removals, tag merges and review link revokes need `confirm: true`. Without it the tool only reads and shows what would happen. Deleting a comment, a project, or a page with its comments is permanent: nothing can be restored.
 - No tool sends an invite. Members and guests are invited in the Superflow portal (Settings > Users).
+- No tool opens a project to guests. Guest mode (guest comments, guest sign-in) is turned on in the Superflow portal, in the project's settings.
 - A review link makes a project visible to anyone who has the link.
 - Agent runs spend AI credits. The assistant prices the run with `superflow_estimate_run`, shows you the credits and asks; `superflow_run_agents` starts nothing without `confirm: true`. When the balance is too low it tells you how to add credits and does not retry.
 - Pushing a comment creates a real issue or task in your Jira, Asana, ClickUp or Monday, and a Slack post is seen by everyone in the channel. The assistant asks first, and a Slack post needs `confirm: true`.

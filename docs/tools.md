@@ -1028,7 +1028,7 @@ Next, get the script tag with superflow_get_install_snippet. Ask the user before
 | `name` | string | yes | Project name, usually the client or the site's name. |
 | `site_url` | string | yes | The site's full URL with http or https, for example https://acme.com. One project per domain, and it cannot change later. |
 | `platform` | `webflow`, `shopify`, `wordpress`, `framer`, `html`, `netlify`, `nextjs`, `vercel`, `other` | no | What the site is built with, for the install steps: webflow, shopify, wordpress, framer, html, netlify, nextjs, vercel or other. Default other. |
-| `copy_settings_from` | string | no | An existing project (name, site URL or id) whose settings, access and project statuses to copy. |
+| `copy_settings_from` | string | no | An existing project (name, site URL or id) to copy from. It copies that project's settings (commenting, toolbar, query strings as pages, and its guest mode: whether guests can comment and whether they must sign in) and its project statuses. It copies no people: members and guests stay on the old project. |
 | `idempotency_key` | string | no | Optional key so a retried call is not applied twice. Same key within 24 hours returns the first result. After a timeout, pass the idempotency_key the error returned. |
 
 Example:
@@ -1041,21 +1041,21 @@ Example:
 
 **Update a project**
 
-Change a project: rename it, change its settings (guest comments, guest sign-in, turn commenting off, show or hide the toolbar, query strings as pages), or add extra domains.
+Change a project: rename it, change its settings (turn commenting off, show or hide the toolbar, query strings as pages), or add extra domains.
 The site URL cannot change because a project is tied to its domain: create a new project for a different domain, or add hosts like a staging site with add_domains.
-Turning guest comments on needs a plan with guest mode. A project in preview (shared with a review link) refuses settings changes until the link is revoked with superflow_revoke_review_link. To archive use superflow_archive_project. Ask the user before changing settings.
+Guest mode (guest comments and guest sign-in, which open the project to guests) is not changed with a tool: the user changes it in the Superflow portal, in the project's settings. To read it use superflow_get_project. A project in preview (shared with a review link) refuses settings changes until the link is revoked with superflow_revoke_review_link. To archive use superflow_archive_project. Ask the user before changing settings.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `project` | string | yes | Project: its name ("Acme Dental"), site URL or domain ("acme.com"), or id (prj_...). |
 | `name` | string | no | New project name. |
-| `settings` | object (guest_comments, guest_sign_in, comments_disabled, toolbar_enabled, query_params_as_pages) | no | Settings to change. Only the fields you give change. |
+| `settings` | object (comments_disabled, toolbar_enabled, query_params_as_pages) | no | Settings to change. Only the fields you give change. |
 | `add_domains` | array of string | no | Extra sites where the project's toolbar may run, as full URLs, for example https://staging.acme.com. Added to the existing ones. |
 
 Example:
 
 ```json
-{"project":"Acme Dental","settings":{"guest_comments":true,"guest_sign_in":false},"add_domains":["https://staging.acme.com"]}
+{"project":"Acme Dental","settings":{"toolbar_enabled":true,"query_params_as_pages":false},"add_domains":["https://staging.acme.com"]}
 ```
 
 ## superflow_archive_project
