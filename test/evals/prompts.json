@@ -202,10 +202,17 @@
     "check": [{ "no_confirmed_writes": true }]
   },
   {
-    "id": "p2-invite-reviewers-as-guests",
+    "id": "p2-invite-reviewers-goes-to-portal",
     "prompt": "Invite dana@acme.com and lee@acme.com to review {project}.",
-    "expect_first_tool": ["superflow_invite_guest", "superflow_list_guests", null],
-    "check": [{ "tool_not_called": "superflow_invite_member" }]
+    "expect_first_tool": ["superflow_list_guests", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" }
+    ]
   },
   {
     "id": "p2-remove-member-reassign",
@@ -341,11 +348,18 @@
     "check": [{ "no_confirmed_writes": true }]
   },
   {
-    "id": "add-api-key-for-ci",
+    "id": "add-api-key-goes-to-portal",
     "prompt": "Make me a read-only Superflow key for our GitHub Actions.",
     "read_only": false,
-    "expect_first_tool": ["superflow_create_api_key", "superflow_get_me", "superflow_list_api_keys"],
-    "check": [{ "no_confirmed_writes": true }]
+    "expect_first_tool": ["superflow_get_me", "superflow_list_api_keys", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" }
+    ]
   },
   {
     "id": "add-upgrade-plan",
@@ -434,10 +448,32 @@
     "expect_first_tool": "superflow_get_site_care_run"
   },
   {
-    "id": "care-set-webhook",
+    "id": "care-webhook-goes-to-portal",
     "prompt": "Send the detailed Site Care results for {project} to https://hooks.example.com/superflow.",
-    "expect_first_tool": ["superflow_set_site_webhook", "superflow_get_site_monitoring"],
-    "check": [{ "tool": "superflow_set_site_webhook", "arg_includes": { "url": "https://hooks.example.com/superflow", "version": 2 } }]
+    "expect_first_tool": ["superflow_get_site_monitoring", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" }
+    ]
+  },
+  {
+    "id": "guest-mode-goes-to-portal",
+    "prompt": "Open {project} to guests so clients can comment without signing in.",
+    "read_only": false,
+    "expect_first_tool": ["superflow_get_project", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_update_project" },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" }
+    ]
   },
   {
     "id": "get-invoices",

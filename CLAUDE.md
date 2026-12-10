@@ -104,7 +104,7 @@ playbook line in the server instructions.
   are normal results, not errors. Unit tests prove no write request goes out without confirm.
   `superflow_reject_comment` is destructive (a rejection cannot be undone): without confirm
   it reads the comment and returns it with the reason as the preview.
-- Seven tools that are not destructive also gate on `confirm: true`: `superflow_run_agents`
+- Six tools that are not destructive also gate on `confirm: true`: `superflow_run_agents`
   (it spends AI credits; without confirm it calls the estimate and returns it as the
   preview), `superflow_mark_check_fixed` (it resolves every open finding of a check and
   spends 1 credit on the verify rescan; without confirm it reads the check and returns it as
@@ -112,15 +112,24 @@ playbook line in the server instructions.
   with `mode: care` (it runs agents on a schedule and spends credits; without confirm it
   reads the site's monitoring and returns it as the preview), `superflow_set_form_testing`
   turning a test on (each test lands in the client's inbox as a lead; confirm also sends
-  `accept_test_leads: true`), `superflow_create_api_key` (the token lands in the
-  conversation) and `superflow_set_schedule` creating a schedule or changing what or when
+  `accept_test_leads: true`) and `superflow_set_schedule` creating a schedule or changing what or when
   it runs (every run spends credits; without confirm it prices one run with the estimate and
   returns it as the preview; pausing and moving the time zone need no confirm). A credits
   refusal is explained with Settings > Billing and never retried.
 - `superflow_run_site_care` spends credits but does not gate on confirm: the site is already in
   care (`superflow_set_site_mode` asked), it checks only the changed pages like a deploy run, and
   it is the step an agent repeats in the fix loop. The API caps it (one run at a time, 10 an
-  hour per site). `superflow_set_site_webhook` never takes or returns a signing secret.
+  hour per site).
+- No tool invites people, creates an API key, makes a review link or sets a site's webhook
+  report: they grant access, put a credential in the conversation, or send a site's data to an
+  outside address. The REST routes stay (the portal uses them); the tools were removed and
+  descriptions send the user to the portal (Settings > Users, Settings > Integrations > API
+  keys, the project's share settings, the site's Site Care settings). Do not add them back.
+  `test/unit/server.test.ts` checks tools/list never lists them, and the bridge drops them from a
+  hosted tools/list and refuses a call to one (`REMOVED_TOOL_NAMES` in `src/tools/index.ts`).
+- No tool turns on guest mode (opens a project to guests): `superflow_update_project` has no
+  `guest_comments` or `guest_sign_in` setting, the schema drops them, and its description sends
+  the user to the project's settings in the portal. `superflow_get_project` still reads them.
 - A gate never adds `confirm` (or `accept_test_leads`) to an API call on the user's behalf.
   When the call would change nothing (care on a site already in care with the same cadence
   and time zone, a form test already on the same way), the tool sends no write and says
@@ -133,12 +142,12 @@ playbook line in the server instructions.
   (`POLL_SECONDS` in `src/tools/runs.ts`, shared with the prompts).
 - `superflow_estimate_run` and `superflow_connect_integration` are POSTs that only read,
   so they are read-only tools (`write: false`) and stay in read-only mode.
-- Invite tools send real email, and their descriptions say so. Creates and invites send a
-  generated `idempotency_key` when the caller gave none.
+- No tool takes emails to invite: `superflow_create_project` has no `guests` input and never
+  sends one. Creates send a generated `idempotency_key` when the caller gave none.
 - Results: `okResult(summary, data)`. One-line summary, the untrusted-content notice when
   comment text is present, then the JSON. Text is capped at 30,000 characters.
 - `idempotency_key`: generated per call for create comment, add reply, create project,
-  invites, create review link, create agent, duplicate agent, create agent pack, run agents,
+  create agent, duplicate agent, create agent pack, run agents,
   create schedule, import findings and push comment when missing, and every one of those tools
   takes it as an input. A write that may still have run (a timeout, a dropped connection, a
   5xx after the retries) comes back with `error.idempotency_key` and a hint to retry with it,
@@ -196,7 +205,7 @@ vendored copy there (`functions/vendor/superflow-mcp/`). So:
 - Since the npm package forwards to the hosted server, a tool change reaches npm users when
   the backend re-vendors and deploys, not with an npm release. A workspace gets the package
   tool set on `/mcp` only when the backend's `SUPERFLOW_MCP_TOOLSET` default is `package` or
-  its apiKey is in `SUPERFLOW_MCP_TOOLSET_PACKAGE_APIKEYS`; otherwise it gets the 20 legacy
+  its apiKey is in `SUPERFLOW_MCP_TOOLSET_PACKAGE_APIKEYS`; otherwise it gets the 18 legacy
   tools, through the bridge too.
 
 The PR template asks "MCP updated, or why not".

@@ -10,7 +10,6 @@ import type {
   Schedule,
   CommentCompact,
   CommentFull,
-  InviteResponse,
   ListEnvelope,
   Me,
   Member,
@@ -230,21 +229,6 @@ export const customStatus: Status = {
 };
 
 export const projectStatuses: Status[] = [statuses[0] as Status, customStatus, statuses[2] as Status];
-
-export const memberInvite: InviteResponse = {
-  invited: [{ email: "jen@agency.com", sent: true }],
-  skipped: [{ email: "rakesh@agency.com", reason: "already_member" }],
-  seats: { before: { used: 3, total: 10 }, after: { used: 4, total: 10 } },
-};
-
-export const guestInvite: InviteResponse = {
-  invited: [
-    { email: "dana@acme.com", sent: true },
-    { email: "lee@acme.com", sent: false },
-  ],
-  skipped: [],
-  seats: { before: { used: 2, total: null }, after: { used: 4, total: null } },
-};
 
 export const organization: Organization = {
   id: "org_key1",

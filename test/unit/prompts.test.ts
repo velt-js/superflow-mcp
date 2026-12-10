@@ -60,7 +60,7 @@ const CASES: Array<[string, Record<string, string>, string[], boolean]> = [
     [
       '"query":"acme.com"',
       'superflow_create_project with {"name":"Acme Dental","site_url":"https://www.acme.com/","platform":"webflow"}',
-      '"emails":["dana@acme.com","lee@acme.com"]',
+      "invite dana@acme.com, lee@acme.com as guests of the project in Superflow under Settings > Users",
       "real invite email",
       "superflow_get_install_snippet",
       "superflow_verify_install",
@@ -86,8 +86,10 @@ describe("prompts", () => {
 
   it("onboard_client asks before each write and offers guests when none are given", async () => {
     const text = await promptText("onboard_client", { name: "Acme Dental", site_url: "acme.com" });
-    expect(text.match(/After a clear yes|after a clear yes|After a yes/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(text).toContain("Ask the user whether to invite client reviewers as guests.");
+    expect(text.match(/After a clear yes|after a clear yes|After a yes/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(text).toContain("Ask the user whether client reviewers should be invited as guests.");
+    expect(text).toContain("Settings > Users");
+    expect(text).not.toContain("superflow_invite_guest");
     // The API takes only full http or https site URLs.
     expect(text).toContain('"site_url":"https://acme.com"');
     expect(text).not.toContain('"platform"');

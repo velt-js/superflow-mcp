@@ -14,10 +14,12 @@ import {
   READ_ONLY_RECONNECT,
   bridgeInstructions,
   isReadTool,
+  isRemovedTool,
   startBridge,
   staticToken,
 } from "../../src/bridge.ts";
 import { SESSION_ENDED_MESSAGE, type TokenProvider, UNAUTHORIZED_MESSAGE } from "../../src/client/api.ts";
+import { REMOVED_TOOL_NAMES } from "../../src/tools/index.ts";
 import { USER_AGENT } from "../../src/version.ts";
 import { FAKE_INSTRUCTIONS, FAKE_ME, FAKE_PROJECTS, type FakeHosted, startFakeHosted } from "../helpers/fake-hosted.ts";
 
@@ -135,6 +137,52 @@ describe("bridge forwarding", () => {
       expect(request.headers["x-superflow-client"]).toBe(USER_AGENT);
       expect(request.headers["x-superflow-read-only"]).toBeUndefined();
     }
+  });
+});
+
+describe("bridge removed tools", () => {
+  it("knows the five tools removed for security", () => {
+    expect([...REMOVED_TOOL_NAMES].sort()).toEqual([
+      "superflow_create_api_key",
+      "superflow_create_review_link",
+      "superflow_invite_guest",
+      "superflow_invite_member",
+      "superflow_set_site_webhook",
+    ]);
+    for (const name of REMOVED_TOOL_NAMES) expect(isRemovedTool(name), name).toBe(true);
+    expect(isRemovedTool("superflow_list_projects")).toBe(false);
+    expect(isRemovedTool("toString")).toBe(false);
+  });
+
+  it("drops them from a hosted tools/list that still has them, in either mode", async () => {
+    for (const readOnly of [false, true]) {
+      const hosted = await fake();
+      hosted.listRemovedTools = true;
+      const { client } = await bridged(hosted, { readOnly });
+      const names = (await client.listTools()).tools.map((tool) => tool.name);
+      expect(names, `readOnly ${readOnly}`).toContain("superflow_list_projects");
+      expect(names, `readOnly ${readOnly}`).not.toContain("superflow_invite_member");
+      expect(names, `readOnly ${readOnly}`).not.toContain("superflow_create_api_key");
+    }
+  });
+
+  it("refuses a call to one with a pointer to the portal, and never sends it", async () => {
+    const hosted = await fake();
+    hosted.listRemovedTools = true;
+    const { client } = await bridged(hosted);
+    for (const name of REMOVED_TOOL_NAMES) {
+      const result = (await client.callTool({ name, arguments: { email: "dana@acme.com" } })) as CallToolResult;
+      expect(result.isError, name).toBe(true);
+      expect(errorOf(result).code, name).toBe("forbidden");
+      expect(errorOf(result).message, name).toContain(`${name} is not available over MCP`);
+      expect(errorOf(result).hint, name).toContain("Superflow portal");
+    }
+    const invite = (await client.callTool({ name: "superflow_invite_member", arguments: { email: "dana@acme.com" } })) as CallToolResult;
+    expect(errorOf(invite).hint).toContain("Settings > Users");
+    expect(hosted.count("tools/call")).toBe(0);
+    // Other tools still go through.
+    await client.callTool({ name: "superflow_list_projects", arguments: {} });
+    expect(hosted.count("tools/call")).toBe(1);
   });
 });
 

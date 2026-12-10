@@ -29,7 +29,6 @@ const NON_DESTRUCTIVE_GATED = [
   "superflow_post_to_slack",
   "superflow_set_site_mode",
   "superflow_set_form_testing",
-  "superflow_create_api_key",
   "superflow_set_schedule",
 ];
 /**

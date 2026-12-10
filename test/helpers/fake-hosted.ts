@@ -34,13 +34,15 @@ export interface FakeHosted {
   delayNext(rpc: string, ms: number): void;
   /** The instructions the next servers answer initialize with. */
   instructions: string;
+  /** When true, the next servers also list two tools the package removed (an older hosted deploy). */
+  listRemovedTools: boolean;
   close(): Promise<void>;
 }
 
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const WRITE = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false };
 
-function buildServer(instructions: string): McpServer {
+function buildServer(instructions: string, listRemovedTools = false): McpServer {
   const server = new McpServer({ name: "superflow-mcp", title: "Superflow", version: "9.9.9" }, { instructions });
   const text = (value: string) => [{ type: "text" as const, text: value }];
   server.registerTool(
@@ -70,6 +72,16 @@ function buildServer(instructions: string): McpServer {
       return { content: text("Done.") };
     },
   );
+  if (listRemovedTools) {
+    server.registerTool(
+      "superflow_invite_member",
+      { description: "Invite a member.", inputSchema: { email: z.string() }, annotations: WRITE },
+      async () => ({ content: text("Invited.") }),
+    );
+    server.registerTool("superflow_create_api_key", { description: "Create an API key.", inputSchema: {}, annotations: WRITE }, async () => ({
+      content: text("Created."),
+    }));
+  }
   server.registerTool("custom_read_tool", { description: "A newer read tool.", inputSchema: {}, annotations: READ }, async () => ({ content: text("read") }));
   server.registerTool("custom_write_tool", { description: "A newer write tool.", inputSchema: {}, annotations: WRITE }, async () => ({ content: text("wrote") }));
 
@@ -97,7 +109,7 @@ export async function startFakeHosted(tokens: string[]): Promise<FakeHosted> {
   const requests: RecordedRequest[] = [];
   const failures = new Map<string, number>();
   const delays = new Map<string, number>();
-  const state = { instructions: FAKE_INSTRUCTIONS };
+  const state = { instructions: FAKE_INSTRUCTIONS, listRemovedTools: false };
 
   const http = createHttpServer(async (req, res) => {
     const chunks: Buffer[] = [];
@@ -138,7 +150,7 @@ export async function startFakeHosted(tokens: string[]): Promise<FakeHosted> {
       if (res.destroyed || req.destroyed) return;
     }
     // Per request and stateless, like the real handler (src/superflow-v2/mcp/transport.ts).
-    const server = buildServer(state.instructions);
+    const server = buildServer(state.instructions, state.listRemovedTools);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
       void transport.close();
@@ -162,6 +174,12 @@ export async function startFakeHosted(tokens: string[]): Promise<FakeHosted> {
     },
     set instructions(value: string) {
       state.instructions = value;
+    },
+    get listRemovedTools() {
+      return state.listRemovedTools;
+    },
+    set listRemovedTools(value: boolean) {
+      state.listRemovedTools = value;
     },
     close: () =>
       new Promise<void>((resolve) => {

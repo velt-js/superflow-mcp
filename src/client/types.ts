@@ -390,21 +390,6 @@ export interface RemovePageResponse {
   comments_deleted: number;
 }
 
-export interface SeatCount {
-  used: number;
-  total: number | null;
-}
-
-export type InviteSkipReason = "already_member" | "already_guest" | "duplicate";
-
-export interface InviteResponse {
-  invited: Array<{ email: string; sent: boolean }>;
-  /** Every email skipped is still a 201. */
-  skipped: Array<{ email: string; reason: InviteSkipReason | string }>;
-  /** used counts users plus pending invites; total null means unlimited. */
-  seats: { before: SeatCount; after: SeatCount };
-}
-
 /** The 409 needs_confirmation preview of DELETE /members/{member}. */
 export interface RemoveMemberPreview {
   member: Member;
@@ -685,13 +670,6 @@ export interface ApiKey {
   last_used_at: string | null;
   expires_at: string | null;
   current: boolean;
-}
-
-export interface CreatedApiKey {
-  key: ApiKey;
-  /** sf_pat_ token, returned once. */
-  token: string;
-  note: string;
 }
 
 export interface RevokedApiKey {

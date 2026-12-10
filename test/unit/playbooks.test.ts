@@ -73,7 +73,8 @@ describe("playbooks (skills/*/SKILL.md)", () => {
     expect(onboard.indexOf("`confirm: true`", careStop)).toBeGreaterThan(careStop);
     expect(onboard).toContain("no more often than every 20 seconds");
     expect(onboard).toContain("Never retry a credits refusal.");
-    // Invites send real email: never in the setup steps, only offered at the end.
-    expect(onboard.indexOf("superflow_invite_guest")).toBeGreaterThan(onboard.indexOf("## 7. What next"));
+    // Invites send real email and are done in the portal: no tool invites, and it is mentioned only at the end.
+    expect(onboard).not.toContain("superflow_invite_guest");
+    expect(onboard.indexOf("Settings > Users")).toBeGreaterThan(onboard.indexOf("## 7. What next"));
   });
 });

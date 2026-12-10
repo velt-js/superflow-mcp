@@ -43,14 +43,13 @@ The assistant asks before it writes. Bulk changes are a dry run first.
 
 ## Running the workspace
 
-These use the admin tools. Invites send real email, and deletes, removals and merges
-show a preview first.
+These use the admin tools. Deletes, removals and merges show a preview first. No tool
+sends an invite: people are invited in the Superflow portal (Settings > Users).
 
-- Create a project for client Northwind at northwind-dental.com on Webflow, invite dana@northwind-dental.com, and give me the install snippet.
+- Create a project for client Northwind at northwind-dental.com on Webflow and give me the install snippet.
 - Is the Superflow snippet live on acme.com yet?
-- Turn on guest comments for Acme, but make guests sign in.
+- Hide the Superflow toolbar on Acme's site. (Guest mode is turned on in the Superflow portal, not from the assistant.)
 - Add staging.acme.com as an extra domain for Acme.
-- Invite jen@agency.com to the team.
 - Who are the guests on Acme? Remove the one from the old agency.
 - Remove Jen from the workspace and hand her open comments to Rakesh.
 - Add an "In review" status to Acme, between Open and Resolved.
@@ -87,5 +86,5 @@ Your client may show these as slash commands or templates.
 - `agent_findings_review`: review an agent run (the latest one by default) and flag likely false positives.
 - `find_duplicates`: near-duplicate comments and which to keep.
 - `launch_checklist`: install status, guests, open comments by priority, and pages nobody has reviewed.
-- `onboard_client`: create a project for a new client, invite their reviewers, hand over the install snippet and check it.
+- `onboard_client`: create a project for a new client, hand over the install snippet and check it, and say how to invite their reviewers in the portal.
 - `prelaunch_run`: estimate the credits, run the agents, summarize the findings by severity, and offer to push the critical ones to Jira.

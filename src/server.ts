@@ -39,6 +39,7 @@ function instructions(readOnly: boolean, surface: "stdio" | "hosted", registered
     "Find comments with superflow_list_comments. For counts and breakdowns use superflow_comment_stats, it is cheaper.",
     "Projects, people, statuses and tags can be given by name, URL, email or id. A comment is given by its id (cmt_...) or its link.",
     "Admin tools manage projects, pages, members, guests, statuses, tags, review links, the workspace and your own notification settings.",
+    "Some jobs are done only in the Superflow portal, never with a tool: inviting members or guests (Settings > Users), creating an API key (Settings > Integrations > API keys), making a review link (the project's share settings), turning on guest mode so guests can comment (the project's settings) and setting a site's webhook report (the site's Site Care settings). Send the user there.",
     has("superflow_run_agents")
       ? "AI review agents check sites and leave findings as comments. Price a run with superflow_estimate_run before superflow_run_agents, follow it with superflow_get_run (at most every 20 seconds) and read the results with superflow_list_findings."
       : "AI review agents check sites and leave findings as comments. superflow_estimate_run prices a run, superflow_get_run follows one (at most every 20 seconds) and superflow_list_findings reads the results.",
@@ -54,7 +55,7 @@ function instructions(readOnly: boolean, surface: "stdio" | "hosted", registered
       ? surface === "hosted"
         ? "This connection is read-only: write tools are not available. To make changes, the user reconnects Superflow and allows the write permissions."
         : "This server is read-only: write tools are not available."
-      : "Ask the user before any write. Invites send real email. Bulk updates are dry runs until called with dry_run false and confirm true. Deletes, removals, merges and revokes need confirm true: without it they only return a preview. Deleted comments cannot be restored. Agent runs spend AI credits: show the estimate and get a yes before calling superflow_run_agents with confirm true. Marking a check fixed, excluding a check, rejecting an agent finding, and creating or changing a schedule need confirm true too. Pushed issues and Slack posts land in the customer's own tools, where their team sees them: ask first.",
+      : "Ask the user before any write. Bulk updates are dry runs until called with dry_run false and confirm true. Deletes, removals, merges and revokes need confirm true: without it they only return a preview. Deleted comments cannot be restored. Agent runs spend AI credits: show the estimate and get a yes before calling superflow_run_agents with confirm true. Marking a check fixed, excluding a check, rejecting an agent finding, and creating or changing a schedule need confirm true too. Pushed issues and Slack posts land in the customer's own tools, where their team sees them: ask first.",
   );
   return lines.join("\n");
 }

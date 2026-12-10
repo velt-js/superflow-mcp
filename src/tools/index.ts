@@ -61,6 +61,21 @@ export const tools: ReadonlyArray<ToolDefinition<z.ZodRawShape>> = [
 export const TOOL_NAMES: readonly string[] = tools.map((tool) => tool.name);
 export const WRITE_TOOL_NAMES: readonly string[] = tools.filter((tool) => tool.write).map((tool) => tool.name);
 
+/**
+ * Tools removed for security (10 Dec 2026), each with where the job is done instead: they grant
+ * access, put a credential in the conversation, or send a site's data to an outside address. Do
+ * not add them back. The bridge drops them from a hosted tools/list (an older hosted server may
+ * still list them) and refuses a call to one without sending it.
+ */
+export const REMOVED_TOOLS: Readonly<Record<string, string>> = {
+  superflow_invite_member: "Members are invited in the Superflow portal under Settings > Users.",
+  superflow_invite_guest: "Guests are invited in the Superflow portal under Settings > Users.",
+  superflow_create_api_key: "API keys are created in the Superflow portal under Settings > Integrations > API keys.",
+  superflow_create_review_link: "Review links are made in the Superflow portal, in the project's share settings.",
+  superflow_set_site_webhook: "A site's webhook report is set in the Superflow portal, in the site's Site Care settings.",
+};
+export const REMOVED_TOOL_NAMES: readonly string[] = Object.keys(REMOVED_TOOLS);
+
 /** The tools to register for a configuration: write tools are left out in read-only mode. */
 export function toolsFor(options: { readOnly: boolean }): ReadonlyArray<ToolDefinition<z.ZodRawShape>> {
   return options.readOnly ? tools.filter((tool) => !tool.write) : tools;

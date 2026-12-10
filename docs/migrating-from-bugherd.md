@@ -11,7 +11,7 @@ call).
 |---|---|---|
 | task | comment | A comment is a thread: the first message plus replies. Refer to one by its id (`cmt_...`) or its link (`url`). |
 | column | status | Statuses are ordered and can be customized for the workspace or per project. Some count as resolved. See `superflow_list_statuses`; add, rename, reorder or delete them with the status tools. |
-| requester | guest | Clients and reviewers invited to a single project. Your team are members. Invite with `superflow_invite_guest`. |
+| requester | guest | Clients and reviewers invited to a single project. Your team are members. Invite them in the Superflow portal (Settings > Users). |
 | project | project | One website. Find it by name, site URL or id. One project per domain; the site URL cannot change, but you can add extra domains. |
 | tag | tag | Tags are workspace-wide. A new tag name is created when you put it on a comment, optionally with a color. |
 | assigned_to | assignee | A comment has one assignee. Removing it is not supported yet: unassign in the Superflow toolbar. |
@@ -51,11 +51,11 @@ planned are not in this release.
 | `POST /projects/{id}/tasks/{id}/attachments.json` | `superflow_add_attachment` | available |
 | `DELETE /projects/{id}/tasks/{id}.json` | `superflow_delete_comment` (with `confirm: true`; permanent) | available |
 | Exporting tasks | `superflow_export_comments` (csv, json, markdown) | available |
-| `POST /projects.json` | `superflow_create_project` (optionally inviting guests) | available |
+| `POST /projects.json` | `superflow_create_project` (it invites nobody) | available |
 | `PUT /projects/{id}.json` | `superflow_update_project` (name, settings, extra domains), `superflow_archive_project`, `superflow_unarchive_project` | available |
 | `DELETE /projects/{id}.json` | `superflow_delete_project` (with `confirm: true`; permanent) | available |
-| `POST /projects/{id}/add_member.json` | `superflow_invite_member` (members see every project) | available |
-| `POST /projects/{id}/add_guest.json` | `superflow_invite_guest` | available |
+| `POST /projects/{id}/add_member.json` | No tool: invite members in the Superflow portal (Settings > Users) | portal only |
+| `POST /projects/{id}/add_guest.json` | No tool: invite guests in the Superflow portal (Settings > Users) | portal only |
 | Removing a user or guest | `superflow_remove_member`, `superflow_remove_guest` (with `confirm: true`) | available |
 | `POST /projects/{id}/columns.json` | `superflow_create_status` | available |
 | `PUT /projects/{id}/columns/{id}.json` | `superflow_update_status`, `superflow_reorder_statuses` | available |
