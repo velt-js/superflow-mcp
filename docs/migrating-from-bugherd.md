@@ -56,7 +56,7 @@ planned are not in this release.
 | `DELETE /projects/{id}.json` | `superflow_delete_project` (with `confirm: true`; permanent) | available |
 | `POST /projects/{id}/add_member.json` | No tool: invite members in the Superflow portal (Settings > Users) | portal only |
 | `POST /projects/{id}/add_guest.json` | No tool: invite guests in the Superflow portal (Settings > Users) | portal only |
-| Removing a user or guest | `superflow_remove_member`, `superflow_remove_guest` (with `confirm: true`) | available |
+| Removing a user or guest | No tool: remove members and guests in the Superflow portal (Settings > Users) | portal only |
 | `POST /projects/{id}/columns.json` | `superflow_create_status` | available |
 | `PUT /projects/{id}/columns/{id}.json` | `superflow_update_status`, `superflow_reorder_statuses` | available |
 | Deleting a column | `superflow_delete_status` (moves its comments; with `confirm: true`) | available |

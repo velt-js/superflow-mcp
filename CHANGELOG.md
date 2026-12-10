@@ -32,6 +32,9 @@ The npm package is published from CI, under the `@usesuperflow` scope.
 - The default server is `https://api.usesuperflow.ai` (MCP at `/mcp`, the API at `/v1`, `login`),
   was `https://mcp.usesuperflow.ai`; signed-in users stay on mcp.usesuperflow.ai, which keeps
   working, until they sign in again.
+- MCP sign-in is for existing Superflow users. `login`, `login --help` and the usage text no
+  longer say a new user can sign up on the consent page: a new person creates their account in
+  the Superflow portal first, then signs in.
 
 ### Added
 - Site Care runs: `superflow_run_site_care` starts a check now on the pages changed since the
@@ -76,6 +79,14 @@ The npm package is published from CI, under the `@usesuperflow` scope.
   server: it runs a vendored copy of this package, so they arrive when the backend re-vendors
   this build and deploys, not with the npm release. The bridge filter is defense in depth for a
   hosted deploy that still lists one of them.
+- Three more tools (decision of 10 Dec 2026, in the same minor release, 0.2.0): the MCP does
+  not remove people or hand out payment links. `superflow_remove_member`,
+  `superflow_remove_guest` and `superflow_get_payment_link` are gone (96 tools, was 99;
+  read-only mode keeps 45, was 46). Members and guests are removed in the Superflow portal
+  under Settings > Users, and plans are picked and paid for under Settings > Billing.
+  `superflow_get_billing` stays as it was. The REST routes stay. `superflow_list_guests`, the
+  server instructions and the `onboard_agency` playbook (its payment step) now point to the
+  portal, and the bridge drops and refuses the three like the first five.
 
 ### Fixed
 - A list page cut down to fit the 30,000 character answer cap kept the API's `next_cursor`,

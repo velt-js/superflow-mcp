@@ -96,7 +96,7 @@ playbook line in the server instructions.
 - Gates: every destructive tool (`destructiveHint: true`) except bulk needs `confirm: true`;
   without it it only reads and returns a `needs_confirmation` preview (`confirmationResult`).
   Find the item to preview in a list with `findOne` (`src/lib/match.ts`). The exceptions
-  ask the API without confirm and show its 409 preview: `superflow_remove_member`,
+  ask the API without confirm and show its 409 preview:
   `superflow_delete_tag` and `superflow_merge_tags` (the API reads the tag's comments itself, one
   window a page: the preview pages with its `next_cursor` and adds the counts up in `counted`,
   and after a paged preview the job is confirmed WITHOUT a cursor, since a cursor with confirm
@@ -120,11 +120,13 @@ playbook line in the server instructions.
   care (`superflow_set_site_mode` asked), it checks only the changed pages like a deploy run, and
   it is the step an agent repeats in the fix loop. The API caps it (one run at a time, 10 an
   hour per site).
-- No tool invites people, creates an API key, makes a review link or sets a site's webhook
-  report: they grant access, put a credential in the conversation, or send a site's data to an
-  outside address. The REST routes stay (the portal uses them); the tools were removed and
-  descriptions send the user to the portal (Settings > Users, Settings > Integrations > API
-  keys, the project's share settings, the site's Site Care settings). Do not add them back.
+- No tool invites or removes people, creates an API key, makes a review link, sets a site's
+  webhook report or hands out a payment link: they grant or take away access, put a credential in
+  the conversation, send a site's data to an outside address, or start a payment. The REST routes
+  stay (the portal uses them); the tools were removed and descriptions send the user to the
+  portal (Settings > Users, Settings > Billing, Settings > Integrations > API keys, the project's
+  share settings, the site's Site Care settings). Do not add them back. `superflow_get_billing`
+  stays: it reads the plan.
   `test/unit/server.test.ts` checks tools/list never lists them, and the bridge drops them from a
   hosted tools/list and refuses a call to one (`REMOVED_TOOL_NAMES` in `src/tools/index.ts`).
 - No tool turns on guest mode (opens a project to guests): `superflow_update_project` has no

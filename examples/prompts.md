@@ -44,14 +44,15 @@ The assistant asks before it writes. Bulk changes are a dry run first.
 ## Running the workspace
 
 These use the admin tools. Deletes, removals and merges show a preview first. No tool
-sends an invite: people are invited in the Superflow portal (Settings > Users).
+sends an invite or removes anyone: people are invited and removed in the Superflow portal
+(Settings > Users).
 
 - Create a project for client Northwind at northwind-dental.com on Webflow and give me the install snippet.
 - Is the Superflow snippet live on acme.com yet?
 - Hide the Superflow toolbar on Acme's site. (Guest mode is turned on in the Superflow portal, not from the assistant.)
 - Add staging.acme.com as an extra domain for Acme.
-- Who are the guests on Acme? Remove the one from the old agency.
-- Remove Jen from the workspace and hand her open comments to Rakesh.
+- Who are the guests on Acme? (Removing one is done in the Superflow portal.)
+- Reassign all of Jen's open comments to Rakesh. (Removing Jen from the workspace is done in the Superflow portal.)
 - Add an "In review" status to Acme, between Open and Resolved.
 - Merge the tag "Copy text" into "copy".
 - How many member seats do we have left?

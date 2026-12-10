@@ -93,5 +93,5 @@ client with a valid key will not hit these limits in normal use.
 | `verify_installation` | Loads the project's site once, and marks it installed on a positive result |
 | `update_project_status` | Changes a project's status |
 
-No hosted tool invites people, creates an API key, makes a review link or sets a
-site's webhook: those are done in the Superflow portal.
+No hosted tool invites or removes people, creates an API key, makes a review link, sets a
+site's webhook or hands out a payment link: those are done in the Superflow portal.
