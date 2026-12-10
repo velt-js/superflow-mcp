@@ -131,7 +131,7 @@ export const filterShape = {
   has_external_link: z
     .boolean()
     .optional()
-    .describe("true: only comments linked to a tracker item (Jira, Asana, ClickUp, Monday), by superflow_push_comment or a workflow's sync. false: only comments without one."),
+    .describe("true: only comments linked to a tracker item (Jira, Asana, ClickUp, Monday), pushed from the Superflow portal or by a workflow's sync. false: only comments without one."),
   unanswered: z
     .boolean()
     .optional()
@@ -240,15 +240,13 @@ export const tagInputSchema = z.union([
 ]);
 
 // ---------------------------------------------------------------------------------------------
-// Phase 3 (agents, runs, schedules, integrations).
+// Phase 3 (agents, runs, schedules).
 // ---------------------------------------------------------------------------------------------
 
 export const RUN_SCOPES = ["page", "list", "site"] as const;
 export const RUN_STATUSES = ["queued", "running", "done", "failed", "partial"] as const;
 export const TERMINAL_RUN_STATUSES = ["done", "failed", "partial"] as const;
 export const FINDING_SEVERITIES = ["critical", "high", "medium", "low", "info"] as const;
-export const INTEGRATION_TYPES = ["slack", "jira", "asana", "clickup", "monday"] as const;
-export const SLACK_TEMPLATES = ["summary", "list"] as const;
 /** Most agents one run or schedule can use (CONTRACT-P3 section 4). */
 export const MAX_RUN_AGENTS = 25;
 /** Most page URLs a list-scope run can take. */
@@ -268,11 +266,6 @@ export const runRefSchema = z
   .string()
   .min(1)
   .describe("Agent run id (run_...), from superflow_run_agents or superflow_list_runs.");
-
-export const integrationRefSchema = z
-  .string()
-  .min(1)
-  .describe("Connected tool: its id (int_...) or name, from superflow_list_integrations.");
 
 export const agentListSchema = (what: string) =>
   z

@@ -177,7 +177,7 @@ const SLOW_OPERATIONS: ReadonlySet<OperationId> = new Set([
   "listProjectTags",
   "getCreditUsage",
   // Phase 3: agent writes call a model, estimates read the sitemap, runs read every
-  // execution, findings scan comments, and a push waits up to 20 s for the tracker.
+  // execution, and findings scan comments.
   // Addendum: an import writes up to 500 comments.
   "importFindings",
   "createAgent",
@@ -189,8 +189,6 @@ const SLOW_OPERATIONS: ReadonlySet<OperationId> = new Set([
   "runAgents",
   "getRun",
   "listRunFindings",
-  "pushComment",
-  "postToSlack",
 ]);
 // Tag rewrites scan the workspace's comments and then rewrite up to 500 of them over Velt: 90 s
 // (the API allows them 120 s).

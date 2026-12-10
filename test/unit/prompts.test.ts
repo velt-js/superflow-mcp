@@ -42,8 +42,7 @@ const CASES: Array<[string, Record<string, string>, string[], boolean]> = [
       "no more often than every 20 seconds until the status is done, failed or partial",
       "superflow_list_findings",
       "by severity",
-      "superflow_connect_integration",
-      "superflow_push_comment",
+      "pushes them from the Superflow portal",
     ],
     true,
   ],
@@ -137,13 +136,13 @@ describe("prompts", () => {
     expect(text).not.toContain("superflow_list_comments");
   });
 
-  it("prelaunch_run asks before running and before pushing, and estimates first", async () => {
+  it("prelaunch_run asks before running, estimates first, and leaves pushing to the portal", async () => {
     const text = await promptText("prelaunch_run", { project: "Acme Dental" });
     expect(text.indexOf("superflow_estimate_run")).toBeLessThan(text.indexOf("superflow_run_agents"));
     expect(text).toContain("Only after a clear yes, call superflow_run_agents");
-    expect(text).toContain("after a clear yes call superflow_push_comment");
-    expect(text).toContain('"project_key":"<KEY:12345>"');
-    expect(text).toContain("already_linked: true");
+    // 10 Dec 2026: no tool reads a connection or pushes to a tracker.
+    for (const name of ["superflow_push_comment", "superflow_list_integrations", "superflow_connect_integration"]) expect(text).not.toContain(name);
+    expect(text).toContain("the user pushes them from the Superflow portal");
     expect(text).toContain("the default AI review agents");
     expect(text).not.toContain('"pack"');
   });

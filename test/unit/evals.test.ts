@@ -25,7 +25,7 @@ describe("eval prompts", () => {
     }
   });
 
-  it("checks that the invite, remove, API key, webhook, guest mode and upgrade prompts call none of the removed tools", () => {
+  it("checks that the invite, remove, API key, webhook, guest mode, upgrade, push, Slack and connect prompts call none of the removed tools", () => {
     for (const id of [
       "p2-invite-reviewers-goes-to-portal",
       "add-api-key-goes-to-portal",
@@ -34,6 +34,9 @@ describe("eval prompts", () => {
       "p2-remove-member-goes-to-portal",
       "p2-remove-guest-goes-to-portal",
       "add-upgrade-plan-goes-to-portal",
+      "p3-push-comment-goes-to-portal",
+      "p3-slack-post-goes-to-portal",
+      "p3-connect-jira-goes-to-portal",
     ]) {
       const entry = prompts.find((p) => p.id === id);
       expect(entry, id).toBeDefined();
@@ -89,7 +92,7 @@ describe("eval helpers", () => {
     const session = await startServer({ apiKey: "sf_pat_eval", readOnly: true });
     const tools = toClaudeTools(session.tools);
     await session.close();
-    expect(tools).toHaveLength(45);
+    expect(tools).toHaveLength(41);
     for (const tool of tools) {
       expect(tool.input_schema.type).toBe("object");
       expect(tool.input_schema).not.toHaveProperty("$schema");

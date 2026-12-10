@@ -141,15 +141,22 @@ describe("bridge forwarding", () => {
 });
 
 describe("bridge removed tools", () => {
-  it("knows the eight tools removed for security", () => {
+  it("knows the fifteen tools removed for security", () => {
     expect([...REMOVED_TOOL_NAMES].sort()).toEqual([
+      "superflow_connect_integration",
       "superflow_create_api_key",
       "superflow_create_review_link",
+      "superflow_get_integration",
       "superflow_get_payment_link",
       "superflow_invite_guest",
       "superflow_invite_member",
+      "superflow_list_api_keys",
+      "superflow_list_integrations",
+      "superflow_post_to_slack",
+      "superflow_push_comment",
       "superflow_remove_guest",
       "superflow_remove_member",
+      "superflow_revoke_api_key",
       "superflow_set_site_webhook",
     ]);
     for (const name of REMOVED_TOOL_NAMES) expect(isRemovedTool(name), name).toBe(true);
@@ -188,6 +195,10 @@ describe("bridge removed tools", () => {
     const pay = (await client.callTool({ name: "superflow_get_payment_link", arguments: {} })) as CallToolResult;
     expect(errorOf(pay).hint).toContain("Settings > Billing");
     expect(errorOf(pay).hint).toContain("superflow_get_billing");
+    const keys = (await client.callTool({ name: "superflow_list_api_keys", arguments: {} })) as CallToolResult;
+    expect(errorOf(keys).hint).toContain("Settings > Integrations > API keys");
+    const slack = (await client.callTool({ name: "superflow_post_to_slack", arguments: { text: "hi", confirm: true } })) as CallToolResult;
+    expect(errorOf(slack).message).toContain("connection, OAuth, API key or webhook data");
     expect(hosted.count("tools/call")).toBe(0);
     // Other tools still go through.
     await client.callTool({ name: "superflow_list_projects", arguments: {} });

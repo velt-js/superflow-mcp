@@ -4,7 +4,6 @@ import type {
   Agent,
   AgentPack,
   Finding,
-  Integration,
   Run,
   RunEstimate,
   Schedule,
@@ -400,22 +399,3 @@ export const agentSchedule: Schedule = {
   agents: [{ id: "agt_legal1", name: "Legal footer" }],
   pack: null,
 };
-
-export const slackIntegration: Integration = {
-  id: "int_1a2b3c",
-  type: "slack",
-  name: "Acme workspace",
-  detail: "#design-feedback",
-  status: "connected",
-  connected_at: "2026-09-01T10:00:00Z",
-};
-
-export const jiraIntegration: Integration = {
-  id: "int_7g8h9i",
-  type: "jira",
-  name: "Acme Jira",
-  detail: "example.atlassian.net",
-  status: "connected",
-  connected_at: "2026-09-02T10:00:00Z",
-};
-

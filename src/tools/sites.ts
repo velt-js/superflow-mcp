@@ -2,7 +2,8 @@
 // zone scheduled checks run in, and the Forms agent's tests. Each goes through the same service
 // the portal's settings screens call, so the two never disagree.
 // Site Care runs (plans/care-check-api.md flow 7): start a check now and read a run's fix-ready
-// result. The webhook the result is POSTed to is set in the portal, not here.
+// result. Where a result is reported (webhook, Slack) and what starts a check (deploy link, check
+// trigger) are set in the portal, and the tools never return them.
 import { z } from "zod";
 import { SuperflowApiError } from "../client/api.ts";
 import type { ApiClient } from "../client/api.ts";
@@ -35,26 +36,17 @@ const cadenceSchema = z
   .enum(SITE_CADENCES)
   .describe("How often monitoring runs the agents: daily, weekly, or off (no scheduled runs; deploys and manual checks still run).");
 
-/** The host of a webhook address, for summaries (the full address stays in the JSON). */
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    return "its address";
-  }
-}
+/**
+ * A site's monitoring without its connections: no webhook address, Slack channel, linked deploy
+ * project or check trigger (10 Dec 2026: the MCP returns no connection, OAuth, API key or webhook
+ * data). Those are seen and set in the Superflow portal, in the site's Site Care settings.
+ */
+export const SITE_CONNECTION_FIELDS = ["webhook_report", "slack_report", "deploy_link", "check_hook"] as const;
 
-/** Where a site's finished runs go and what starts one besides the schedule. "" when none is set. */
-function reportsLine(site: SiteMonitoring): string {
-  const channel = site.slack_report?.channel?.replace(/^#/, "");
-  const hook = site.check_hook;
-  return join(
-    site.deploy_link &&
-      `Deploys of the linked ${site.deploy_link.provider === "vercel" ? "Vercel project" : "GitHub repository"}${site.deploy_link.project ? ` ${site.deploy_link.project}` : ""} start a check.`,
-    hook?.on && `A check trigger URL is set${hook.last_used_at ? `, last used ${hook.last_used_at.slice(0, 10)}` : ", not used yet"}.`,
-    site.webhook_report && `Each finished run is POSTed to ${hostOf(site.webhook_report.url)} (${site.webhook_report.version === 2 ? "the detailed result" : "the summary"}).`,
-    channel && `Each finished run is posted to Slack #${channel}.`,
-  );
+export function withoutConnections(site: SiteMonitoring): SiteMonitoring {
+  const rest: Record<string, unknown> = { ...site };
+  for (const field of SITE_CONNECTION_FIELDS) delete rest[field];
+  return rest as unknown as SiteMonitoring;
 }
 
 function monitoringLine(site: SiteMonitoring): string {
@@ -65,13 +57,12 @@ function monitoringLine(site: SiteMonitoring): string {
       site.active_run && `A check is running (version ${site.active_run.version}, ${site.active_run.status}).`,
       site.score !== null && site.score !== undefined && `Score ${site.score}.`,
       site.last_run_at && `Last run ${site.last_run_at.slice(0, 10)}${site.last_run_status ? ` (${site.last_run_status})` : ""}.`,
-      reportsLine(site),
     );
   }
   const history = site.version_history?.enabled
     ? `Version history captures the site ${site.version_history.frequency ?? "on a schedule"}${site.version_history.timezone ? ` (${site.version_history.timezone})` : ""}.`
     : "Version history is off.";
-  return join(`${name} is in watch: no agents run on a schedule. ${history}`, reportsLine(site));
+  return `${name} is in watch: no agents run on a schedule. ${history}`;
 }
 
 function formLabel(form: SiteForm): string {
@@ -100,15 +91,14 @@ export const getSiteMonitoring = defineTool({
   title: "Get a site's monitoring mode",
   description: [
     "Whether a site is in care (Superflow runs the agents on a schedule) or watch (Version history only, no agent runs), with the cadence, the time zone, the agents, the last run and the Version history schedule.",
-    "It also says where each finished Site Care run goes and what starts one: webhook_report (the address and format, 2 is the detailed result), slack_report (the channel), deploy_link (the Vercel project or GitHub repository whose deploys start a check) and check_hook (whether a check trigger URL exists and when it was last used; the URL itself is shown once in Superflow and never here).",
-    "Use it before changing the mode, cadence or time zone. To change them use superflow_set_site_mode or superflow_set_site_timezone; the webhook report is set in the Superflow portal, in the site's Site Care settings; to start a check now use superflow_run_site_care.",
+    "Use it before changing the mode, cadence or time zone. To change them use superflow_set_site_mode or superflow_set_site_timezone; to start a check now use superflow_run_site_care. Where finished runs are reported and what starts a check are seen and set in the Superflow portal, in the site's Site Care settings.",
     'Example: {"project": "dental-smiles.com"}',
   ].join("\n"),
   inputSchema: { project: projectRefSchema },
   annotations: READ_HINTS,
   write: false,
   async run(args, { api }) {
-    const site = await api.call<SiteMonitoring>("getSiteMonitoring", { path: { project: args.project } });
+    const site = withoutConnections(await api.call<SiteMonitoring>("getSiteMonitoring", { path: { project: args.project } }));
     return okResult(monitoringLine(site), asData(site), { untrusted: false });
   },
 });
@@ -134,7 +124,7 @@ export const setSiteMode = defineTool({
   async run(args, { api }) {
     const { project, mode } = args;
     if (mode === "care" && !isConfirmed(args.confirm)) {
-      const current = await api.call<SiteMonitoring>("getSiteMonitoring", { path: { project } });
+      const current = withoutConnections(await api.call<SiteMonitoring>("getSiteMonitoring", { path: { project } }));
       if (current.mode !== "care") {
         return confirmationResult(
           `${monitoringLine(current)} Turning care on runs the agents ${args.cadence ?? (current.cadence && current.cadence !== "off" ? current.cadence : "daily")} and spends AI credits${current.monitored ? "" : ", starting with a full check now"}. Nothing was changed. Ask the user to confirm.`,
@@ -157,10 +147,12 @@ export const setSiteMode = defineTool({
     }
     // The API gates care server-side too (409 needs_confirmation without it): by here mode is
     // watch, or the user confirmed care, so only a confirmed care call carries confirm: true.
-    const site = await api.call<SiteMonitoring>("updateSiteMonitoring", {
-      path: { project },
-      body: compact({ mode, cadence: args.cadence, timezone: args.timezone, confirm: mode === "care" ? true : undefined }),
-    });
+    const site = withoutConnections(
+      await api.call<SiteMonitoring>("updateSiteMonitoring", {
+        path: { project },
+        body: compact({ mode, cadence: args.cadence, timezone: args.timezone, confirm: mode === "care" ? true : undefined }),
+      }),
+    );
     return okResult(
       join(monitoringLine(site), site.first_run && `First full check started (version ${site.first_run.version}). Follow it with superflow_get_site_score.`),
       asData(site),
@@ -181,7 +173,7 @@ export const setSiteTimezone = defineTool({
   annotations: hints(false, false, true, false),
   write: true,
   async run(args, { api }) {
-    const site = await api.call<SiteMonitoring>("updateSiteMonitoring", { path: { project: args.project }, body: { timezone: args.timezone } });
+    const site = withoutConnections(await api.call<SiteMonitoring>("updateSiteMonitoring", { path: { project: args.project }, body: { timezone: args.timezone } }));
     return okResult(`Time zone of ${site.project?.name ?? args.project} set to ${args.timezone}. ${monitoringLine(site)}`, asData(site), { untrusted: false });
   },
 });

@@ -22,7 +22,7 @@ const SAFETY_RULES = [
 ];
 
 const WRITE_RULE =
-  "- Do not call any write tool (create, update, resolve, reopen, reply, delete, bulk update, attachment, verify install, run agents, schedule, push to a tracker, post to Slack) until the user explicitly says yes in this conversation. For bulk changes, run a dry run first and show it.";
+  "- Do not call any write tool (create, update, resolve, reopen, reply, delete, bulk update, attachment, verify install, run agents, schedule) until the user explicitly says yes in this conversation. For bulk changes, run a dry run first and show it.";
 
 const READ_ONLY_RULE =
   "- Writes are disabled on this server (SUPERFLOW_READ_ONLY=true), so the write tools are not available. Present every change as a recommendation the user can apply in Superflow. Do not try to apply it.";
@@ -341,7 +341,7 @@ export function registerPrompts(server: McpServer, options: PromptOptions): void
     {
       title: "Pre-launch agent run",
       description:
-        "Run the AI review agents on a project before launch: estimate the credits, ask, run, follow it, summarize the findings by severity, and offer to push the critical ones to Jira.",
+        "Run the AI review agents on a project before launch: estimate the credits, ask, run, follow it, summarize the findings by severity, and list the critical ones the user can push to Jira from the Superflow portal.",
       argsSchema: {
         project: projectArg,
         pack: z.string().optional().describe("Agent pack to run, for example Pre-Launch. Default: the default agents."),
@@ -363,7 +363,7 @@ export function registerPrompts(server: McpServer, options: PromptOptions): void
           "2. Explain that this server is read-only, so it cannot start the run. The user can start it in Superflow.",
           `3. Look for the latest finished run instead. ${pickRunStep({ project, status: ["done", "partial"], limit: 10 })} If there is one, call superflow_list_findings with ${json({ run: "<the run id>", limit: 100 })} and follow next_cursor. If there is none, say no run on this site has finished yet.`,
           `4. ${summarize}`,
-          "5. Recommend which critical findings to push to Jira, as a list the user can act on in Superflow.",
+          "5. Recommend which critical findings to push to Jira, as a list the user can act on in the Superflow portal.",
         ];
       } else {
         lines = [
@@ -376,7 +376,7 @@ export function registerPrompts(server: McpServer, options: PromptOptions): void
           `4. Call superflow_get_run with ${json({ run: "<the run id>" })} no more often than every ${POLL_SECONDS} seconds until the status is done, failed or partial. A site run can take several minutes: tell the user it is running and offer to check back later.`,
           `5. Call superflow_list_findings with ${json({ run: "<the run id>", limit: 100 })}. Follow next_cursor until you have every finding (stop at 300 and say so).`,
           `6. ${summarize}`,
-          `7. Offer to push the critical findings to Jira. Call superflow_list_integrations to find the Jira connection. If there is none, call superflow_connect_integration with ${json({ type: "jira" })} and give the user the link to open. Ask the user for the Jira project: its key and numeric id (project_key, for example WEB:10001). Pushing creates real issues the team will see: list the findings you would push, and after a clear yes call superflow_push_comment with ${json({ comment: "<finding id>", integration: "<the Jira integration id>", project_key: "<KEY:12345>" })} for each. A finding already in Jira comes back with already_linked: true and creates nothing.`,
+          "7. List the critical findings the user may want in Jira, one line each. No tool pushes to a tracker or reads its connection: the user pushes them from the Superflow portal.",
         ];
       }
       return message(lines, options, true);

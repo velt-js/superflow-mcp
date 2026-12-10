@@ -26,7 +26,6 @@ const PKG = JSON.parse(readFileSync(new URL("../../package.json", import.meta.ur
 const NON_DESTRUCTIVE_GATED = [
   "superflow_run_agents",
   "superflow_mark_check_fixed",
-  "superflow_post_to_slack",
   "superflow_set_site_mode",
   "superflow_set_form_testing",
   "superflow_set_schedule",

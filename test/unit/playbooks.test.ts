@@ -39,7 +39,9 @@ describe("playbooks (skills/*/SKILL.md)", () => {
     expect(fix).toContain("Fixers mark fixed only their own item.");
     expect(fix).toContain("deploy once");
     expect(fix).toContain("Two\nattempts, never more.");
-    expect(fix).toContain("never calls\n`superflow_post_to_slack`, `superflow_push_comment`");
+    expect(fix).toContain("never calls a tool\nthat reaches a client.");
+    expect(fix).not.toContain("superflow_post_to_slack");
+    expect(fix).not.toContain("superflow_push_comment");
   });
 
   it("fix verifies with the checks engine: mark fixed, then read the check until the rescan decides", () => {

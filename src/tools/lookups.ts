@@ -27,7 +27,10 @@ export const getMe = defineTool({
       `Connected as ${me.member?.name ?? "unknown"}${me.member?.email ? ` (${me.member.email})` : ""}, ` +
       `${me.member?.role ?? "member"} of ${me.organization?.name ?? "the workspace"}${plan}. ` +
       `Scopes: ${(me.scopes ?? []).join(", ") || "none"}.`;
-    return okResult(summary, me as unknown as Record<string, unknown>);
+    // 10 Dec 2026: no API key or OAuth data in the answer, so the calling credential (key) is dropped.
+    const data: Record<string, unknown> = { ...me };
+    delete data.key;
+    return okResult(summary, data);
   },
 });
 
