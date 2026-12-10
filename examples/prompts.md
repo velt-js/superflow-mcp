@@ -44,14 +44,15 @@ The assistant asks before it writes. Bulk changes are a dry run first.
 ## Running the workspace
 
 These use the admin tools. Deletes, removals and merges show a preview first. No tool
-sends an invite: people are invited in the Superflow portal (Settings > Users).
+sends an invite or removes anyone: people are invited and removed in the Superflow portal
+(Settings > Users).
 
 - Create a project for client Northwind at northwind-dental.com on Webflow and give me the install snippet.
 - Is the Superflow snippet live on acme.com yet?
 - Hide the Superflow toolbar on Acme's site. (Guest mode is turned on in the Superflow portal, not from the assistant.)
 - Add staging.acme.com as an extra domain for Acme.
-- Who are the guests on Acme? Remove the one from the old agency.
-- Remove Jen from the workspace and hand her open comments to Rakesh.
+- Who are the guests on Acme? (Removing one is done in the Superflow portal.)
+- Reassign all of Jen's open comments to Rakesh. (Removing Jen from the workspace is done in the Superflow portal.)
 - Add an "In review" status to Acme, between Open and Resolved.
 - Merge the tag "Copy text" into "copy".
 - How many member seats do we have left?
@@ -60,10 +61,10 @@ sends an invite: people are invited in the Superflow portal (Settings > Users).
 - Switch my email digest to weekly and only email me about my own threads.
 - Archive the Acme project, we are done with it.
 
-## Agents and integrations
+## Agents
 
-Runs spend AI credits: the assistant estimates first and asks. Pushes and Slack posts land
-in your team's own tools, so it asks before those too.
+Runs spend AI credits: the assistant estimates first and asks. Pushing to a tracker, posting
+to Slack and connecting tools are done in the Superflow portal, not from the assistant.
 
 - Estimate a full run of the Pre-Launch pack on Acme, then run it.
 - Is the run finished yet? What did it find, by severity?
@@ -72,9 +73,7 @@ in your team's own tools, so it asks before those too.
 - Add the Legal footer agent to the Pre-Launch pack.
 - Run the Pre-Launch pack on Acme every Monday at 9am Berlin time.
 - Which schedules do we have, and did the last runs go through?
-- Push the critical comments on Acme's pricing page to Jira, project WEB (id 10001).
-- Connect our Jira to Superflow.
-- Post the open critical comments on Acme to #design-feedback in Slack.
+- Which comments on Acme's pricing page are already linked to a Jira issue?
 
 ## Prompts that ship with the server
 
@@ -87,4 +86,4 @@ Your client may show these as slash commands or templates.
 - `find_duplicates`: near-duplicate comments and which to keep.
 - `launch_checklist`: install status, guests, open comments by priority, and pages nobody has reviewed.
 - `onboard_client`: create a project for a new client, hand over the install snippet and check it, and say how to invite their reviewers in the portal.
-- `prelaunch_run`: estimate the credits, run the agents, summarize the findings by severity, and offer to push the critical ones to Jira.
+- `prelaunch_run`: estimate the credits, run the agents, summarize the findings by severity, and list the critical ones to push to Jira from the Superflow portal.

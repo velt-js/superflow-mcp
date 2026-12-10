@@ -1,7 +1,8 @@
 // `npx -y @usesuperflow/mcp login`: sign in with the browser instead of pasting an API key.
 // OAuth 2.1 authorization code + PKCE on a loopback redirect (RFC 8252): a one-shot HTTP
 // server on 127.0.0.1 receives the code, then the tokens are saved to the credential
-// store. The same consent screen as the hosted connector: a new user can sign up there.
+// store. The same consent screen as the hosted connector. It is for existing Superflow users: a
+// new person creates their account in the Superflow portal first.
 import { spawn } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -149,7 +150,7 @@ export async function login(options: LoginOptions): Promise<{ session: StoredSes
     const clientId = await registerClient({ metadata, redirectUri: callback.redirectUri, ...fetchOption });
     const scope = options.scope?.trim() || DEFAULT_LOGIN_SCOPES.join(" ");
     const url = buildAuthorizeUrl({ metadata, clientId, redirectUri: callback.redirectUri, challenge: challengeFor(verifier), state, scope });
-    options.print("Opening Superflow in your browser to sign in. New to Superflow? You can sign up on the same page.");
+    options.print("Opening Superflow in your browser to sign in with your Superflow account. New to Superflow? Create your account in the Superflow portal first, then run login again.");
     options.print(`Asking for: ${scope}. Untick any on the consent screen, or choose them with --scope.`);
     options.print(`If the browser does not open, visit:\n${url}`);
     (options.open ?? openInBrowser)(url);
@@ -185,7 +186,8 @@ export async function login(options: LoginOptions): Promise<{ session: StoredSes
 export function loginHelp(): string {
   return `Usage: ${NPX_COMMAND} login [--scope "<scopes>"] [--auth-url <url>] [--api-url <url>]
 
-Sign in (or sign up) in the browser and save the sign-in for the MCP server.
+Sign in with your Superflow account in the browser and save the sign-in for the MCP server.
+New to Superflow? Create your account in the Superflow portal first.
 
   --scope     The scopes to ask for, separated by spaces or commas. It replaces the default
               list, so name every scope you want. A sign-in's scopes cannot be changed later:

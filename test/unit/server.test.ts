@@ -39,9 +39,7 @@ const CONTRACT: Record<string, [boolean, boolean, boolean, boolean]> = {
   superflow_get_page: [true, false, true, false],
   superflow_add_page: [false, false, true, false],
   superflow_remove_page: [false, true, true, false],
-  superflow_remove_member: [false, true, true, false],
   superflow_list_guests: [true, false, true, false],
-  superflow_remove_guest: [false, true, true, false],
   superflow_create_status: [false, false, false, false],
   superflow_update_status: [false, false, true, false],
   superflow_reorder_statuses: [false, false, true, false],
@@ -75,21 +73,13 @@ const CONTRACT: Record<string, [boolean, boolean, boolean, boolean]> = {
   superflow_set_schedule: [false, false, true, false],
   superflow_list_schedules: [true, false, true, false],
   superflow_delete_schedule: [false, true, true, false],
-  superflow_list_integrations: [true, false, true, false],
-  superflow_get_integration: [true, false, true, false],
-  superflow_connect_integration: [true, false, true, false],
-  superflow_push_comment: [false, false, false, true],
-  superflow_post_to_slack: [false, false, false, true],
   // Spec addendum v2.1.
   superflow_use_playbook: [true, false, true, false],
   superflow_import_findings: [false, false, true, false],
   superflow_get_team_analytics: [true, false, true, false],
   superflow_get_people_analytics: [true, false, true, false],
   superflow_get_all_time_analytics: [true, false, true, false],
-  superflow_list_api_keys: [true, false, true, false],
-  superflow_revoke_api_key: [false, true, true, false],
   superflow_get_billing: [true, false, true, false],
-  superflow_get_payment_link: [true, false, true, false],
   // Checks (the Checks Engine on the public API).
   superflow_list_failing_checks: [true, false, true, false],
   superflow_get_check_details: [true, false, true, false],
@@ -115,12 +105,11 @@ const CONTRACT: Record<string, [boolean, boolean, boolean, boolean]> = {
 };
 
 // Destructive tools gate on confirm (CONTRACT-P2 section 10, and CONTRACT section 8 for the
-// two comment deletes). Bulk gates on dry_run plus confirm. Six tools that are not
+// two comment deletes). Bulk gates on dry_run plus confirm. Five tools that are not
 // destructive gate on confirm too (CLAUDE.md, "Gates"): a run, a check marked fixed, care and
-// a schedule spend credits, a Slack post is seen by people, and a form test lands as a lead.
+// a schedule spend credits, and a form test lands as a lead.
 const NON_DESTRUCTIVE_GATED = [
   "superflow_run_agents",
-  "superflow_post_to_slack",
   "superflow_mark_check_fixed",
   "superflow_set_site_mode",
   "superflow_set_form_testing",
@@ -134,23 +123,35 @@ const CONFIRM_GATED = [
 ];
 const READ_ONLY_COUNT = Object.values(CONTRACT).filter(([readOnly]) => readOnly).length;
 
-// Removed for security (10 Dec 2026): they grant access, mint a credential, or send data to an
-// outside address. Their REST routes stay; people do these in the Superflow portal.
+// Removed for security (10 Dec 2026): they grant or take away access, mint a credential, send
+// data to an outside address, or hand out a payment link. Their REST routes stay; people do these
+// in the Superflow portal.
 const REMOVED_TOOLS = [
   "superflow_invite_member",
   "superflow_invite_guest",
   "superflow_create_api_key",
   "superflow_create_review_link",
   "superflow_set_site_webhook",
+  "superflow_remove_member",
+  "superflow_remove_guest",
+  "superflow_get_payment_link",
+  // No connection, OAuth, API key or webhook data (10 Dec 2026).
+  "superflow_list_integrations",
+  "superflow_get_integration",
+  "superflow_connect_integration",
+  "superflow_post_to_slack",
+  "superflow_push_comment",
+  "superflow_list_api_keys",
+  "superflow_revoke_api_key",
 ];
 
 const DASHES = new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`);
 
 describe("tool registration", () => {
-  it("registers exactly the 99 contract tools", async () => {
+  it("registers exactly the 89 contract tools", async () => {
     const h = await connect();
     const { tools: listed } = await h.client.listTools();
-    expect(listed).toHaveLength(99);
+    expect(listed).toHaveLength(89);
     expect(listed.map((t) => t.name).sort()).toEqual(Object.keys(CONTRACT).sort());
   });
 
@@ -240,15 +241,15 @@ describe("tool registration", () => {
     const h = await connect({ readOnly: true });
     const { tools: listed } = await h.client.listTools();
     const names = listed.map((t) => t.name);
-    expect(READ_ONLY_COUNT).toBe(46);
+    expect(READ_ONLY_COUNT).toBe(41);
     expect(listed).toHaveLength(READ_ONLY_COUNT);
     expect(names.filter((n) => WRITE_TOOL_NAMES.includes(n))).toEqual([]);
     for (const tool of listed) expect(tool.annotations?.readOnlyHint, tool.name).toBe(true);
   });
 
   it("gives every destructive tool a confirm flag that defaults to false", async () => {
-    expect(NON_DESTRUCTIVE_GATED).toHaveLength(6);
-    expect(CONFIRM_GATED).toHaveLength(21);
+    expect(NON_DESTRUCTIVE_GATED).toHaveLength(5);
+    expect(CONFIRM_GATED).toHaveLength(17);
     const h = await connect();
     const { tools: listed } = await h.client.listTools();
     for (const name of CONFIRM_GATED) {
@@ -266,7 +267,7 @@ describe("tool registration", () => {
     expect(Object.keys(create?.inputSchema.properties ?? {})).not.toContain("guests");
   });
 
-  it("never lists the removed invite, API key, review link and site webhook tools, in either mode", async () => {
+  it("never lists the removed invite, remove, API key, review link, site webhook, payment link and connection tools, in either mode", async () => {
     for (const readOnly of [false, true]) {
       const h = await connect({ readOnly });
       const { tools: listed } = await h.client.listTools();
@@ -281,18 +282,15 @@ describe("tool registration", () => {
     for (const name of REMOVED_TOOLS) expect(tools.map((t) => t.name), name).not.toContain(name);
   });
 
-  it("keeps estimate_run and connect_integration in read-only mode and drops every Phase 3 write tool", async () => {
+  it("keeps estimate_run in read-only mode and drops every Phase 3 write tool", async () => {
     const h = await connect({ readOnly: true });
     const names = (await h.client.listTools()).tools.map((t) => t.name);
     expect(names).toContain("superflow_estimate_run");
-    expect(names).toContain("superflow_connect_integration");
     for (const name of [
       "superflow_run_agents",
       "superflow_create_agent",
       "superflow_delete_agent",
       "superflow_set_schedule",
-      "superflow_push_comment",
-      "superflow_post_to_slack",
     ]) {
       expect(names, name).not.toContain(name);
     }
@@ -307,9 +305,6 @@ describe("tool registration", () => {
     expect(describe("superflow_run_agents")).toContain("Do not retry");
     expect(describe("superflow_get_run")).toContain("done, failed or partial");
     expect(describe("superflow_get_run")).toContain("no more often than every 20 seconds");
-    expect(describe("superflow_connect_integration")).toContain("cannot finish the sign-in");
-    expect(describe("superflow_push_comment")).toContain("their team will see");
-    expect(describe("superflow_post_to_slack")).toContain("Everyone in that channel sees it");
     expect(describe("superflow_set_schedule")).toContain("spends AI credits");
   });
 
@@ -357,7 +352,6 @@ describe("tool registration", () => {
       expect(note).toContain("do not put private notes in tags");
       expect(note).toContain("A tag_ id works only for a tag already on the comment.");
     }
-    expect(describe("superflow_push_comment")).toContain("already_linked: true");
     expect(describe("superflow_set_schedule")).toContain("fixed when the schedule is saved");
     expect(h.client.getInstructions()).toContain("Deleted comments cannot be restored");
     for (const tool of listed) {

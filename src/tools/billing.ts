@@ -1,5 +1,6 @@
 // Billing tools: what the workspace is on and where to change it (GET /billing). Read only:
-// buying and changing plans happens in the Superflow portal, never from a tool.
+// buying and changing plans happens in the Superflow portal, never from a tool, and no tool hands
+// out a payment link.
 import { z } from "zod";
 import type { Billing, Invoice, InvoiceList } from "../client/types.ts";
 import { okResult, plural } from "../lib/format.ts";
@@ -40,29 +41,6 @@ export const getBilling = defineTool({
   },
 });
 
-export const getPaymentLink = defineTool({
-  name: "superflow_get_payment_link",
-  title: "Payment link",
-  description: [
-    "The link where a person picks a plan and pays, or changes seats on the plan they have. It never charges anything: the person pays in the Superflow portal.",
-    "Use it when the user wants to upgrade, buy seats or start paying. Never ask for card details in the conversation. When the workspace already pays, the link manages that subscription instead of starting a second one. To see the plan and whether it is active, use superflow_get_billing.",
-    "Example: {}",
-  ].join("\n"),
-  inputSchema: {},
-  annotations: READ_HINTS,
-  write: false,
-  async run(_args, { api }) {
-    const billing = await api.call<Billing>("getBilling");
-    const summary =
-      billing.next_step === "subscribe"
-        ? `Open ${billing.manage_url} to pick a plan and pay. Superflow does not charge anything from here.`
-        : billing.subscription_checked
-          ? `This workspace already has a subscription. Change the plan or seats at ${billing.manage_url}. Do not start a new one.`
-          : `Open ${billing.manage_url} to see the plan and pay or change it. The subscription could not be checked right now, so do not assume there is none.`;
-    return okResult(summary, asData(billing));
-  },
-});
-
 function money(cents: number, currency: string): string {
   const amount = (cents / 100).toFixed(2);
   return `${amount} ${currency.toUpperCase()}`;
@@ -94,4 +72,4 @@ export const getInvoices = defineTool({
   },
 });
 
-export const billingTools = [getBilling, getPaymentLink, getInvoices];
+export const billingTools = [getBilling, getInvoices];

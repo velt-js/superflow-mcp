@@ -34,7 +34,7 @@ export interface FakeHosted {
   delayNext(rpc: string, ms: number): void;
   /** The instructions the next servers answer initialize with. */
   instructions: string;
-  /** When true, the next servers also list two tools the package removed (an older hosted deploy). */
+  /** When true, the next servers also list three tools the package removed (an older hosted deploy). */
   listRemovedTools: boolean;
   close(): Promise<void>;
 }
@@ -80,6 +80,10 @@ function buildServer(instructions: string, listRemovedTools = false): McpServer 
     );
     server.registerTool("superflow_create_api_key", { description: "Create an API key.", inputSchema: {}, annotations: WRITE }, async () => ({
       content: text("Created."),
+    }));
+    // A read tool: read-only mode alone would not drop it.
+    server.registerTool("superflow_get_payment_link", { description: "A payment link.", inputSchema: {}, annotations: READ }, async () => ({
+      content: text("https://pay.example.test"),
     }));
   }
   server.registerTool("custom_read_tool", { description: "A newer read tool.", inputSchema: {}, annotations: READ }, async () => ({ content: text("read") }));

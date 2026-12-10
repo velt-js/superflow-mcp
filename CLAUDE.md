@@ -96,7 +96,7 @@ playbook line in the server instructions.
 - Gates: every destructive tool (`destructiveHint: true`) except bulk needs `confirm: true`;
   without it it only reads and returns a `needs_confirmation` preview (`confirmationResult`).
   Find the item to preview in a list with `findOne` (`src/lib/match.ts`). The exceptions
-  ask the API without confirm and show its 409 preview: `superflow_remove_member`,
+  ask the API without confirm and show its 409 preview:
   `superflow_delete_tag` and `superflow_merge_tags` (the API reads the tag's comments itself, one
   window a page: the preview pages with its `next_cursor` and adds the counts up in `counted`,
   and after a paged preview the job is confirmed WITHOUT a cursor, since a cursor with confirm
@@ -104,11 +104,11 @@ playbook line in the server instructions.
   are normal results, not errors. Unit tests prove no write request goes out without confirm.
   `superflow_reject_comment` is destructive (a rejection cannot be undone): without confirm
   it reads the comment and returns it with the reason as the preview.
-- Six tools that are not destructive also gate on `confirm: true`: `superflow_run_agents`
+- Five tools that are not destructive also gate on `confirm: true`: `superflow_run_agents`
   (it spends AI credits; without confirm it calls the estimate and returns it as the
   preview), `superflow_mark_check_fixed` (it resolves every open finding of a check and
   spends 1 credit on the verify rescan; without confirm it reads the check and returns it as
-  the preview), `superflow_post_to_slack` (people see the post), `superflow_set_site_mode`
+  the preview), `superflow_set_site_mode`
   with `mode: care` (it runs agents on a schedule and spends credits; without confirm it
   reads the site's monitoring and returns it as the preview), `superflow_set_form_testing`
   turning a test on (each test lands in the client's inbox as a lead; confirm also sends
@@ -120,11 +120,18 @@ playbook line in the server instructions.
   care (`superflow_set_site_mode` asked), it checks only the changed pages like a deploy run, and
   it is the step an agent repeats in the fix loop. The API caps it (one run at a time, 10 an
   hour per site).
-- No tool invites people, creates an API key, makes a review link or sets a site's webhook
-  report: they grant access, put a credential in the conversation, or send a site's data to an
-  outside address. The REST routes stay (the portal uses them); the tools were removed and
-  descriptions send the user to the portal (Settings > Users, Settings > Integrations > API
-  keys, the project's share settings, the site's Site Care settings). Do not add them back.
+- No tool invites or removes people, creates an API key, makes a review link, sets a site's
+  webhook report or hands out a payment link: they grant or take away access, put a credential in
+  the conversation, send a site's data to an outside address, or start a payment. The REST routes
+  stay (the portal uses them); the tools were removed and descriptions send the user to the
+  portal (Settings > Users, Settings > Billing, Settings > Integrations > API keys, the project's
+  share settings, the site's Site Care settings). Do not add them back. `superflow_get_billing`
+  stays: it reads the plan.
+- No tool returns connection, OAuth, API key or webhook data: there are no integration tools
+  (list, get, connect), no `superflow_post_to_slack` or `superflow_push_comment` (they cannot find a
+  connection without the list), and no API key tools (list, revoke). The monitoring tools drop
+  `webhook_report`, `slack_report`, `deploy_link` and `check_hook` (`withoutConnections` in
+  `src/tools/sites.ts`), and `superflow_get_me` drops `key`. They are in `REMOVED_TOOL_NAMES` too.
   `test/unit/server.test.ts` checks tools/list never lists them, and the bridge drops them from a
   hosted tools/list and refuses a call to one (`REMOVED_TOOL_NAMES` in `src/tools/index.ts`).
 - No tool turns on guest mode (opens a project to guests): `superflow_update_project` has no
@@ -140,15 +147,15 @@ playbook line in the server instructions.
   write tool (`instructions` in `src/server.ts`).
 - Run polling: `superflow_get_run` asks for at most one call every 20 seconds
   (`POLL_SECONDS` in `src/tools/runs.ts`, shared with the prompts).
-- `superflow_estimate_run` and `superflow_connect_integration` are POSTs that only read,
-  so they are read-only tools (`write: false`) and stay in read-only mode.
+- `superflow_estimate_run` is a POST that only reads, so it is a read-only tool (`write: false`)
+  and stays in read-only mode.
 - No tool takes emails to invite: `superflow_create_project` has no `guests` input and never
   sends one. Creates send a generated `idempotency_key` when the caller gave none.
 - Results: `okResult(summary, data)`. One-line summary, the untrusted-content notice when
   comment text is present, then the JSON. Text is capped at 30,000 characters.
 - `idempotency_key`: generated per call for create comment, add reply, create project,
   create agent, duplicate agent, create agent pack, run agents,
-  create schedule, import findings and push comment when missing, and every one of those tools
+  create schedule and import findings when missing, and every one of those tools
   takes it as an input. A write that may still have run (a timeout, a dropped connection, a
   5xx after the retries) comes back with `error.idempotency_key` and a hint to retry with it,
   so a retry picks up the result instead of doing it twice (`ApiClient`, for every tool). A

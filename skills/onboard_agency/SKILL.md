@@ -1,7 +1,7 @@
 ---
 name: onboard_agency
 title: Onboard an agency
-description: Use when someone who just signed in wants their first client site watched, for example "set up Superflow for acme-dental.com". Takes them from a fresh sign-in to a site with scheduled checks and its first results, stopping for payment only at the checkout link. Not for adding reviewers to a site that is already set up: they are invited in the Superflow portal (Settings > Users), and superflow_list_guests shows who is on a site.
+description: Use when someone who just signed in wants their first client site watched, for example "set up Superflow for acme-dental.com". Takes them from a fresh sign-in to a site with scheduled checks and its first results, stopping for payment only to send them to the Superflow portal to pick a plan. Not for adding reviewers to a site that is already set up: they are invited in the Superflow portal (Settings > Users), and superflow_list_guests shows who is on a site.
 when: set up their first client site with scheduled checks
 clients: all
 ---
@@ -10,7 +10,8 @@ clients: all
 
 Goal: the person's first client site in Superflow, checked on a schedule in the client's time
 zone, with its first results in front of them. The person is already signed in. The only
-reason to stop for long is payment, and then you give them one link and say exactly why.
+reason to stop for long is payment, and then you send them to the Superflow portal and say
+exactly why. No tool hands out a payment link.
 
 Ask for nothing you can read. Ask only for the site URL (if they did not give it) and the
 client's city or time zone.
@@ -50,11 +51,11 @@ it answers that the site has no schedule yet, keep the zone and send it with ste
 Look at the billing you read in step 1.
 
 - `valid` is true: go on.
-- `next_step` is `subscribe`, or `valid` is false: call `superflow_get_payment_link`.
-  **Stop:** give the user the link and say why in one sentence: "Scheduled checks run the
-  agents every day, and that needs a plan; pick one here, then tell me when it is done." Never
-  ask for card details. When they say it is done, call `superflow_get_billing` again and go on
-  only when `valid` is true.
+- `next_step` is `subscribe`, or `valid` is false: **Stop:** tell the user to pick a plan in
+  the Superflow portal under Settings > Billing, and say why in one sentence: "Scheduled checks
+  run the agents every day, and that needs a plan; pick one in the Superflow portal under
+  Settings > Billing, then tell me when it is done." Never ask for card details. When they say
+  it is done, call `superflow_get_billing` again and go on only when `valid` is true.
 - `subscription_checked` is false: the subscription could not be checked. Do not send them to
   buy a second plan. Say so, and offer to try again in a minute.
 

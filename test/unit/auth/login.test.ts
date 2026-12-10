@@ -83,6 +83,9 @@ describe("@usesuperflow/mcp login", () => {
     expect(new URL(tab.seen[0]!).searchParams.get("scope")).toBe(DEFAULT_LOGIN_SCOPES.join(" "));
     expect(DEFAULT_LOGIN_SCOPES).toContain("comments:write");
     expect(lines.join("\n")).toContain(`Asking for: ${DEFAULT_LOGIN_SCOPES.join(" ")}.`);
+    // MCP sign-in is for existing Superflow users: a new person creates the account in the portal.
+    expect(lines.join("\n")).toContain("Create your account in the Superflow portal first");
+    expect(lines.join("\n").toLowerCase()).not.toContain("sign up");
 
     const narrow = browser(server);
     await login({ ...base, scope: "comments:read projects:read", store: memoryStore(), fetch: server.fetch, open: narrow.open });

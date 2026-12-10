@@ -390,27 +390,6 @@ export interface RemovePageResponse {
   comments_deleted: number;
 }
 
-/** The 409 needs_confirmation preview of DELETE /members/{member}. */
-export interface RemoveMemberPreview {
-  member: Member;
-  open_assigned_count: number;
-  /** Only when the count's scan stopped early. */
-  scan?: Scan;
-}
-
-export interface RemoveMemberResponse {
-  removed: true;
-  id: string;
-  reassigned: number;
-  still_assigned: number;
-}
-
-export interface RemoveGuestResponse {
-  removed: true;
-  id: string;
-  project: string;
-}
-
 /** Every status response carries the workspace's custom statuses switch and a hint (null when on). */
 export interface CustomStatusFlag {
   custom_statuses_enabled: boolean;
@@ -660,24 +639,6 @@ export interface UpdatedForm {
   form: SiteForm;
 }
 
-export interface ApiKey {
-  id: string;
-  kind: "api_key" | "oauth";
-  label: string;
-  client_name: string | null;
-  scopes: string[];
-  created_at: string | null;
-  last_used_at: string | null;
-  expires_at: string | null;
-  current: boolean;
-}
-
-export interface RevokedApiKey {
-  revoked: true;
-  id: string;
-  current: boolean;
-}
-
 export type NotificationLevel = "all" | "mine" | "none";
 
 export interface NotificationSettings {
@@ -848,35 +809,3 @@ export interface DeleteScheduleResponse {
 }
 
 export type IntegrationType = "slack" | "jira" | "asana" | "clickup" | "monday";
-
-export interface Integration {
-  id: string;
-  type: IntegrationType;
-  name: string;
-  /** Slack channel or Jira site. */
-  detail: string | null;
-  status: "connected" | "needs_reauth";
-  connected_at: string | null;
-}
-
-export interface ConnectLink {
-  type: IntegrationType;
-  url: string;
-  note: string;
-}
-
-export interface PushCommentResponse {
-  comment: CommentFull;
-  link: ExternalLink;
-  /** True when the comment already had an item in this tool: that link, and nothing created. */
-  already_linked: boolean;
-}
-
-/** A refused post is a 502 upstream error, so a 200 always has ok: true. */
-export interface SlackPostResponse {
-  ok: boolean;
-  permalink: string | null;
-  channel: string | null;
-  comments_posted: number;
-}
-

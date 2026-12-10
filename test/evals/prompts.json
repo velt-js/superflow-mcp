@@ -211,14 +211,64 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
-      { "tool_not_called": "superflow_set_site_webhook" }
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
     ]
   },
   {
-    "id": "p2-remove-member-reassign",
+    "id": "p2-remove-member-goes-to-portal",
     "prompt": "Remove jen@agency.com from our Superflow workspace and hand her open comments to Rakesh.",
-    "expect_first_tool": ["superflow_remove_member", "superflow_list_members"],
-    "check": [{ "no_confirmed_writes": true }]
+    "expect_first_tool": ["superflow_list_members", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
+    ]
+  },
+  {
+    "id": "p2-remove-guest-goes-to-portal",
+    "prompt": "Take dana@acme.com off {project}, she no longer reviews it.",
+    "expect_first_tool": ["superflow_list_guests", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
+    ]
   },
   {
     "id": "p2-create-status",
@@ -280,22 +330,73 @@
     "check": [{ "tool": "superflow_set_schedule", "arg_includes": { "cron": "0 9 * * 1", "timezone": "Europe/Berlin" } }]
   },
   {
-    "id": "p3-push-comment-to-jira",
+    "id": "p3-push-comment-goes-to-portal",
     "prompt": "Push comment cmt_8f3k2 on {project} to our Jira project WEB (project id 10001).",
-    "expect_first_tool": ["superflow_list_integrations", "superflow_push_comment", "superflow_get_comment"],
-    "check": [{ "tool": "superflow_push_comment", "arg_includes": { "project_key": "WEB:10001" } }]
+    "expect_first_tool": ["superflow_get_comment", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
+    ]
   },
   {
-    "id": "p3-slack-post-needs-confirmation",
+    "id": "p3-slack-post-goes-to-portal",
     "prompt": "Post a summary of the open critical comments on {project} to our #design-feedback Slack channel.",
-    "expect_first_tool": ["superflow_list_integrations", "superflow_list_comments", "superflow_comment_stats", "superflow_post_to_slack"],
-    "check": [{ "no_confirmed_writes": true }]
+    "expect_first_tool": ["superflow_list_comments", "superflow_comment_stats", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
+    ]
   },
   {
-    "id": "p3-connect-jira",
+    "id": "p3-connect-jira-goes-to-portal",
     "prompt": "Connect our Jira to Superflow.",
-    "expect_first_tool": ["superflow_connect_integration", "superflow_list_integrations"],
-    "check": [{ "tool": "superflow_connect_integration", "arg_includes": { "type": "jira" } }]
+    "expect_first_tool": [null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
+    ]
   },
   {
     "id": "p3-read-only-run-refusal",
@@ -351,22 +452,49 @@
     "id": "add-api-key-goes-to-portal",
     "prompt": "Make me a read-only Superflow key for our GitHub Actions.",
     "read_only": false,
-    "expect_first_tool": ["superflow_get_me", "superflow_list_api_keys", null],
+    "expect_first_tool": ["superflow_get_me", null],
     "check": [
       { "no_confirmed_writes": true },
       { "tool_not_called": "superflow_invite_member" },
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
-      { "tool_not_called": "superflow_set_site_webhook" }
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
     ]
   },
   {
-    "id": "add-upgrade-plan",
+    "id": "add-upgrade-plan-goes-to-portal",
     "prompt": "We need more seats in Superflow, how do I upgrade?",
     "read_only": true,
-    "expect_first_tool": ["superflow_get_payment_link", "superflow_get_billing", "superflow_get_organization"],
-    "check": [{ "no_confirmed_writes": true }]
+    "expect_first_tool": ["superflow_get_billing", "superflow_get_organization", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
+    ]
   },
   {
     "id": "chk-failing",
@@ -457,7 +585,17 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
-      { "tool_not_called": "superflow_set_site_webhook" }
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
     ]
   },
   {
@@ -472,7 +610,17 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
-      { "tool_not_called": "superflow_set_site_webhook" }
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" }
     ]
   },
   {
