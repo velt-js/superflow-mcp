@@ -50,8 +50,8 @@ describe("eval prompts", () => {
     expect(prompts.filter((p) => p.id.startsWith("done-"))).toHaveLength(8);
   });
 
-  it("includes ten Phase 2 admin prompts", () => {
-    expect(prompts.filter((p) => p.id.startsWith("p2-"))).toHaveLength(10);
+  it("includes eleven Phase 2 admin prompts", () => {
+    expect(prompts.filter((p) => p.id.startsWith("p2-"))).toHaveLength(11);
   });
 
   it("includes the addendum prompts (rule keys, playbook pickup, ingest)", () => {
