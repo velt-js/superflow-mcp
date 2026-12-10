@@ -42,8 +42,7 @@ const CASES: Array<[string, Record<string, string>, string[], boolean]> = [
       "no more often than every 20 seconds until the status is done, failed or partial",
       "superflow_list_findings",
       "by severity",
-      "superflow_connect_integration",
-      "superflow_push_comment",
+      "pushes them from the Superflow portal",
     ],
     true,
   ],
@@ -60,7 +59,7 @@ const CASES: Array<[string, Record<string, string>, string[], boolean]> = [
     [
       '"query":"acme.com"',
       'superflow_create_project with {"name":"Acme Dental","site_url":"https://www.acme.com/","platform":"webflow"}',
-      '"emails":["dana@acme.com","lee@acme.com"]',
+      "invite dana@acme.com, lee@acme.com as guests of the project in Superflow under Settings > Users",
       "real invite email",
       "superflow_get_install_snippet",
       "superflow_verify_install",
@@ -86,8 +85,10 @@ describe("prompts", () => {
 
   it("onboard_client asks before each write and offers guests when none are given", async () => {
     const text = await promptText("onboard_client", { name: "Acme Dental", site_url: "acme.com" });
-    expect(text.match(/After a clear yes|after a clear yes|After a yes/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(text).toContain("Ask the user whether to invite client reviewers as guests.");
+    expect(text.match(/After a clear yes|after a clear yes|After a yes/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(text).toContain("Ask the user whether client reviewers should be invited as guests.");
+    expect(text).toContain("Settings > Users");
+    expect(text).not.toContain("superflow_invite_guest");
     // The API takes only full http or https site URLs.
     expect(text).toContain('"site_url":"https://acme.com"');
     expect(text).not.toContain('"platform"');
@@ -135,13 +136,13 @@ describe("prompts", () => {
     expect(text).not.toContain("superflow_list_comments");
   });
 
-  it("prelaunch_run asks before running and before pushing, and estimates first", async () => {
+  it("prelaunch_run asks before running, estimates first, and leaves pushing to the portal", async () => {
     const text = await promptText("prelaunch_run", { project: "Acme Dental" });
     expect(text.indexOf("superflow_estimate_run")).toBeLessThan(text.indexOf("superflow_run_agents"));
     expect(text).toContain("Only after a clear yes, call superflow_run_agents");
-    expect(text).toContain("after a clear yes call superflow_push_comment");
-    expect(text).toContain('"project_key":"<KEY:12345>"');
-    expect(text).toContain("already_linked: true");
+    // 10 Dec 2026: no tool reads a connection or pushes to a tracker.
+    for (const name of ["superflow_push_comment", "superflow_list_integrations", "superflow_connect_integration"]) expect(text).not.toContain(name);
+    expect(text).toContain("the user pushes them from the Superflow portal");
     expect(text).toContain("the default AI review agents");
     expect(text).not.toContain('"pack"');
   });

@@ -11,7 +11,7 @@ call).
 |---|---|---|
 | task | comment | A comment is a thread: the first message plus replies. Refer to one by its id (`cmt_...`) or its link (`url`). |
 | column | status | Statuses are ordered and can be customized for the workspace or per project. Some count as resolved. See `superflow_list_statuses`; add, rename, reorder or delete them with the status tools. |
-| requester | guest | Clients and reviewers invited to a single project. Your team are members. Invite with `superflow_invite_guest`. |
+| requester | guest | Clients and reviewers invited to a single project. Your team are members. Invite them in the Superflow portal (Settings > Users). |
 | project | project | One website. Find it by name, site URL or id. One project per domain; the site URL cannot change, but you can add extra domains. |
 | tag | tag | Tags are workspace-wide. A new tag name is created when you put it on a comment, optionally with a color. |
 | assigned_to | assignee | A comment has one assignee. Removing it is not supported yet: unassign in the Superflow toolbar. |
@@ -19,7 +19,7 @@ call).
 | task comment | reply | Replies support @mentions of members and guests. |
 | attachment | attachment | Added by URL. Superflow downloads and stores the file. |
 | local_task_id | comment id or link | Superflow comments have no per-project number: use the comment's id (`cmt_...`) or its link. |
-| external_id | external link | Push a comment to Jira, Asana, ClickUp or Monday with `superflow_push_comment`. The new issue's link is saved on the comment (`external_links`), and `has_external_link` finds linked comments. |
+| external_id | external link | Pushing a comment to Jira, Asana, ClickUp or Monday is done in the Superflow portal; the issue's link is saved on the comment (`external_links`), and `has_external_link` finds linked comments. |
 | admin / member | member | Superflow members are workspace owners or admins of every project. There are no per-project member roles. |
 
 You can name things the way people do: a project by name or domain, a person by name
@@ -51,12 +51,12 @@ planned are not in this release.
 | `POST /projects/{id}/tasks/{id}/attachments.json` | `superflow_add_attachment` | available |
 | `DELETE /projects/{id}/tasks/{id}.json` | `superflow_delete_comment` (with `confirm: true`; permanent) | available |
 | Exporting tasks | `superflow_export_comments` (csv, json, markdown) | available |
-| `POST /projects.json` | `superflow_create_project` (optionally inviting guests) | available |
+| `POST /projects.json` | `superflow_create_project` (it invites nobody) | available |
 | `PUT /projects/{id}.json` | `superflow_update_project` (name, settings, extra domains), `superflow_archive_project`, `superflow_unarchive_project` | available |
 | `DELETE /projects/{id}.json` | `superflow_delete_project` (with `confirm: true`; permanent) | available |
-| `POST /projects/{id}/add_member.json` | `superflow_invite_member` (members see every project) | available |
-| `POST /projects/{id}/add_guest.json` | `superflow_invite_guest` | available |
-| Removing a user or guest | `superflow_remove_member`, `superflow_remove_guest` (with `confirm: true`) | available |
+| `POST /projects/{id}/add_member.json` | No tool: invite members in the Superflow portal (Settings > Users) | portal only |
+| `POST /projects/{id}/add_guest.json` | No tool: invite guests in the Superflow portal (Settings > Users) | portal only |
+| Removing a user or guest | No tool: remove members and guests in the Superflow portal (Settings > Users) | portal only |
 | `POST /projects/{id}/columns.json` | `superflow_create_status` | available |
 | `PUT /projects/{id}/columns/{id}.json` | `superflow_update_status`, `superflow_reorder_statuses` | available |
 | Deleting a column | `superflow_delete_status` (moves its comments; with `confirm: true`) | available |
@@ -64,9 +64,9 @@ planned are not in this release.
 | Install code for a project | `superflow_get_install_snippet`, `superflow_verify_install` | available |
 | `DELETE /projects/{id}/tasks/{id}/attachments/{id}.json` | removing an attachment (not offered by the API yet) | planned |
 | BugHerd webhooks (`/webhooks.json`) | not in this release; planned on Superflow's platform webhooks | planned |
-| `external_id` on tasks | `superflow_push_comment` (creates the Jira issue, Asana, ClickUp or Monday task in the `project_key` you give and stores its link on the comment; one item per tool per comment) | available |
-| Sending a task to Jira or another tracker (BugHerd integrations) | `superflow_push_comment`; connect the tool with `superflow_connect_integration` | available |
-| Slack notifications | `superflow_post_to_slack` (with `confirm: true`) | available |
+| `external_id` on tasks | No tool: push comments to a tracker in the Superflow portal; `has_external_link` finds linked comments | portal only |
+| Sending a task to Jira or another tracker (BugHerd integrations) | No tool: connect the tool and push from the Superflow portal (Settings > Integrations) | portal only |
+| Slack notifications | No tool: Slack is connected and posted to from the Superflow portal | portal only |
 
 ## Filters you used in BugHerd
 

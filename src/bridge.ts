@@ -36,7 +36,7 @@ import { errorResult } from "./lib/format.ts";
 import type { Logger } from "./lib/logger.ts";
 import { silentLogger } from "./lib/logger.ts";
 import { NPX_COMMAND } from "./target.ts";
-import { TOOL_NAMES, WRITE_TOOL_NAMES } from "./tools/index.ts";
+import { REMOVED_TOOLS, TOOL_NAMES, WRITE_TOOL_NAMES } from "./tools/index.ts";
 import { PACKAGE_NAME, USER_AGENT, VERSION } from "./version.ts";
 
 /**
@@ -391,6 +391,25 @@ export function bridgeInstructions(upstream: string | undefined, readOnly: boole
   return lines.filter((line): line is string => typeof line === "string" && line !== "").join("\n");
 }
 
+/**
+ * Defense in depth for the tools removed for security (REMOVED_TOOLS): a hosted server that still
+ * lists one (an older deploy) has it dropped from tools/list, and a call to one is refused here,
+ * never sent.
+ */
+export function isRemovedTool(name: string): boolean {
+  return Object.hasOwn(REMOVED_TOOLS, name);
+}
+
+/** The refusal of a removed tool: it is done in the Superflow portal. */
+function removedToolRefusal(name: string): CallToolResult {
+  return errorResult({
+    code: "forbidden",
+    message: `${name} is not available over MCP. It was removed because it grants or takes away access, puts a credential in the conversation, sends a site's data to an outside address, hands out a payment link, or returns connection, OAuth, API key or webhook data.`,
+    hint: `Tell the user to do it in the Superflow portal. ${REMOVED_TOOLS[name]}`,
+    candidates: [],
+  });
+}
+
 /** The refusal of a write tool in read-only mode, worded like the package's own (src/server.ts). */
 function readOnlyRefusal(name: string): CallToolResult {
   return errorResult({
@@ -439,12 +458,13 @@ export async function startBridge(options: BridgeOptions): Promise<Bridge> {
     server.setRequestHandler(ListToolsRequestSchema, async (request, extra) => {
       const result = (await forward("tools/list")(request, extra)) as ListToolsResult;
       for (const tool of result.tools ?? []) listed.set(tool.name, tool);
-      if (!options.readOnly) return result;
-      return { ...result, tools: (result.tools ?? []).filter(isReadTool) };
+      const offered = (result.tools ?? []).filter((tool) => !isRemovedTool(tool.name));
+      return { ...result, tools: options.readOnly ? offered.filter(isReadTool) : offered };
     });
 
     server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
       const name = request.params.name;
+      if (isRemovedTool(name)) return removedToolRefusal(name);
       if (options.readOnly && !READ_TOOLS.has(name)) {
         if (WRITE_TOOLS.has(name)) return readOnlyRefusal(name);
         // A tool the package does not know: judge it by the hosted server's own list.

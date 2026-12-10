@@ -204,7 +204,8 @@ describe("superflow_set_form_testing", () => {
   });
 });
 
-// M2 (plans/care-check-api.md): the Site Care run tools and the monitoring report fields.
+// M2 (plans/care-check-api.md): the Site Care run tools. The monitoring report fields come from the API
+// and the tools drop them (10 Dec 2026).
 const REPORTS = {
   webhook_report: { url: "https://hooks.acme.test/superflow/abc123", version: 2 },
   slack_report: { channel: "site-alerts", team: "Acme" },
@@ -233,33 +234,46 @@ const RESULT = {
   links: { superflow: "https://app.superflow.test/site", report: null, api: "https://api.superflow.test/v1/projects/prj_1a2b/monitoring/runs/run_7Hk2" },
 };
 
-describe("M2 superflow_get_site_monitoring report fields", () => {
-  it("M2: says where finished runs go and what starts one", async () => {
+describe("superflow_get_site_monitoring returns no connection or webhook data (10 Dec 2026)", () => {
+  it("drops the webhook, Slack, deploy link and check trigger from the summary and the JSON", async () => {
     on("get", "/projects/:project/monitoring", ok({ ...CARE, ...REPORTS }));
     const h = await connect();
     const result = await h.call("superflow_get_site_monitoring", { project: "Acme Dental" });
-    expect(summaryOf(result)).toBe(
-      "Acme Dental is in care: Superflow runs 2 agents weekly (America/Chicago). Score 91. Last run 2026-10-28 (complete). " +
-        "Deploys of the linked Vercel project acme-dental-web start a check. A check trigger URL is set, last used 2026-11-22. " +
-        "Each finished run is POSTed to hooks.acme.test (the detailed result). Each finished run is posted to Slack #site-alerts.",
-    );
-    expect(data(result)).toMatchObject(REPORTS);
+    expect(summaryOf(result)).toBe("Acme Dental is in care: Superflow runs 2 agents weekly (America/Chicago). Score 91. Last run 2026-10-28 (complete).");
+    for (const field of Object.keys(REPORTS)) expect(data(result), field).not.toHaveProperty(field);
+    const text = JSON.stringify(result);
+    for (const value of ["hooks.acme.test", "site-alerts", "acme-dental-web", "check trigger"]) expect(text, value).not.toContain(value);
   });
 
-  it("M2: a deploy link without a printable name prints no name", async () => {
-    on("get", "/projects/:project/monitoring", ok({ ...CARE, ...NO_REPORTS, deploy_link: { provider: "github", project: null } }));
-    const h = await connect();
-    const summary = summaryOf(await h.call("superflow_get_site_monitoring", { project: "Acme Dental" }));
-    expect(summary).toContain("Deploys of the linked GitHub repository start a check.");
-    expect(summary).not.toContain("null");
-  });
-
-  it("M2: says nothing more when none is set", async () => {
+  it("says nothing about them when none is set either", async () => {
     on("get", "/projects/:project/monitoring", ok({ ...CARE, ...NO_REPORTS }));
     const h = await connect();
     expect(summaryOf(await h.call("superflow_get_site_monitoring", { project: "Acme Dental" }))).toBe(
       "Acme Dental is in care: Superflow runs 2 agents weekly (America/Chicago). Score 91. Last run 2026-10-28 (complete).",
     );
+  });
+
+  it("set_site_mode and set_site_timezone drop them too, in the preview and the answer", async () => {
+    on("get", "/projects/:project/monitoring", ok({ ...CARE, mode: "watch", ...REPORTS }));
+    on("patch", "/projects/:project/monitoring", ok({ ...CARE, ...REPORTS }));
+    const h = await connect();
+    for (const [tool, args] of [
+      ["superflow_set_site_mode", { project: "Acme Dental", mode: "care" }],
+      ["superflow_set_site_mode", { project: "Acme Dental", mode: "watch" }],
+      ["superflow_set_site_timezone", { project: "Acme Dental", timezone: "Europe/London" }],
+    ] as const) {
+      const text = JSON.stringify(await h.call(tool, args));
+      for (const value of ["webhook_report", "slack_report", "deploy_link", "check_hook", "hooks.acme.test", "site-alerts"]) expect(text, `${tool} ${value}`).not.toContain(value);
+    }
+  });
+
+  it("the description no longer names the connection fields", async () => {
+    const h = await connect();
+    const { tools } = await h.client.listTools();
+    for (const name of ["superflow_get_site_monitoring", "superflow_set_site_mode"]) {
+      const description = tools.find((tool) => tool.name === name)?.description ?? "";
+      for (const field of Object.keys(REPORTS)) expect(description, `${name} ${field}`).not.toContain(field);
+    }
   });
 });
 
@@ -581,46 +595,4 @@ describe("M2 superflow_get_site_care_run", () => {
   });
 
   standardErrorCases({ tool: TOOL, args: { project: "Acme" }, method: "get", path: "/projects/:project/monitoring/runs/:site_run", success: ok(RESULT) });
-});
-
-describe("M2 superflow_set_site_webhook", () => {
-  const TOOL = "superflow_set_site_webhook";
-
-  it("M2: sets the address and the detailed format", async () => {
-    on("patch", "/projects/:project/monitoring", ok({ ...CARE, ...REPORTS }));
-    const h = await connect();
-    const result = await h.call(TOOL, { project: "Acme Dental", url: "https://hooks.acme.test/superflow/abc123", version: 2 });
-    expect(recorded.map((r) => [r.method, r.operationId, r.body])).toEqual([
-      ["PATCH", "updateSiteMonitoring", { webhook_report: { url: "https://hooks.acme.test/superflow/abc123", version: 2 } }],
-    ]);
-    expect(summaryOf(result)).toBe(
-      "Each finished Site Care run of Acme Dental is now POSTed to hooks.acme.test (the detailed result, the same body as superflow_get_site_care_run). The body is not signed: read the run with superflow_get_site_care_run before acting on a POST.",
-    );
-  });
-
-  it("M2: url null removes it", async () => {
-    on("patch", "/projects/:project/monitoring", ok({ ...CARE, ...NO_REPORTS }));
-    const h = await connect();
-    const result = await h.call(TOOL, { project: "Acme Dental", url: null });
-    expect(recorded.map((r) => r.body)).toEqual([{ webhook_report: null }]);
-    expect(summaryOf(result)).toBe("Webhook report of Acme Dental removed.");
-  });
-
-  it("M2: never sends a signing secret, even when one is passed", async () => {
-    on("patch", "/projects/:project/monitoring", ok({ ...CARE, ...REPORTS }));
-    const h = await connect();
-    await h.call(TOOL, { project: "Acme Dental", url: "https://hooks.acme.test/x", signing_secret: "whsec_nope", secret: "nope" });
-    expect(JSON.stringify(recorded.map((r) => r.body))).not.toMatch(/secret/i);
-    const { tools } = await h.client.listTools();
-    expect(JSON.stringify(tools.find((t) => t.name === TOOL)?.inputSchema)).not.toMatch(/secret/i);
-  });
-
-  it("M2: refuses http, and a version without a url, before any request", async () => {
-    const h = await connect();
-    expect(errorOf(await h.call(TOOL, { project: "Acme Dental", url: "http://hooks.acme.test/x" })).code).toBe("invalid");
-    expect(errorOf(await h.call(TOOL, { project: "Acme Dental", url: null, version: 2 })).code).toBe("invalid");
-    expect(recorded).toEqual([]);
-  });
-
-  standardErrorCases({ tool: TOOL, args: { project: "Acme", url: "https://hooks.acme.test/x" }, method: "patch", path: "/projects/:project/monitoring", success: ok(CARE) });
 });

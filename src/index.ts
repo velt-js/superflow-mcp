@@ -40,7 +40,8 @@ A local MCP server (stdio) for Superflow. It forwards to the hosted Superflow MC
 so you get the same tools as the hosted connector, with your own key or sign-in.
 
 Usage:
-${usage(`${NPX_COMMAND} login`, "Sign in (or sign up) in the browser. Saves the sign-in.")}
+${usage(`${NPX_COMMAND} login`, "Sign in with your Superflow account in the browser. Saves the sign-in.")}
+${usage("", "New to Superflow? Create your account in the Superflow portal first.")}
 ${usage("", "login --help lists its options, --scope among them.")}
 ${usage(NPX_COMMAND, "Run the server (what your MCP client starts).")}
 ${usage(`${NPX_COMMAND} logout`, "Sign out and remove the saved sign-in.")}

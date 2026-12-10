@@ -26,19 +26,17 @@ const PKG = JSON.parse(readFileSync(new URL("../../package.json", import.meta.ur
 const NON_DESTRUCTIVE_GATED = [
   "superflow_run_agents",
   "superflow_mark_check_fixed",
-  "superflow_post_to_slack",
   "superflow_set_site_mode",
   "superflow_set_form_testing",
-  "superflow_create_api_key",
   "superflow_set_schedule",
 ];
 /**
- * Destructive tools with their own preview rule: remove_member, delete_tag and merge_tags ask the
- * API without confirm (its 409 is the preview); bulk is a dry run.
+ * Destructive tools with their own preview rule: delete_tag and merge_tags ask the API without
+ * confirm (its 409 is the preview); bulk is a dry run.
  */
-const OWN_PREVIEW_RULE = new Set(["superflow_remove_member", "superflow_delete_tag", "superflow_merge_tags", "superflow_bulk_update_comments"]);
+const OWN_PREVIEW_RULE = new Set(["superflow_delete_tag", "superflow_merge_tags", "superflow_bulk_update_comments"]);
 /** The tools whose preview is the API's own answer to the unconfirmed call. */
-const API_PREVIEWS = ["superflow_remove_member", "superflow_delete_tag", "superflow_merge_tags"];
+const API_PREVIEWS = ["superflow_delete_tag", "superflow_merge_tags"];
 
 const api = new FakeSuperflowApi(KEY);
 let server: Launched;

@@ -39,7 +39,9 @@ describe("playbooks (skills/*/SKILL.md)", () => {
     expect(fix).toContain("Fixers mark fixed only their own item.");
     expect(fix).toContain("deploy once");
     expect(fix).toContain("Two\nattempts, never more.");
-    expect(fix).toContain("never calls\n`superflow_post_to_slack`, `superflow_push_comment`");
+    expect(fix).toContain("never calls a tool\nthat reaches a client.");
+    expect(fix).not.toContain("superflow_post_to_slack");
+    expect(fix).not.toContain("superflow_push_comment");
   });
 
   it("fix verifies with the checks engine: mark fixed, then read the check until the rescan decides", () => {
@@ -63,9 +65,12 @@ describe("playbooks (skills/*/SKILL.md)", () => {
     expect(triage).toContain("`dry_run: false`");
   });
 
-  it("onboard_agency stops for payment only at the link, and turns care on only after its stop", () => {
+  it("onboard_agency stops for payment only to send the user to the portal, and turns care on only after its stop", () => {
     const onboard = PLAYBOOKS.find((playbook) => playbook.name === "onboard_agency")!.body.replace(/\s+/g, " ");
-    expect(onboard.indexOf("superflow_get_payment_link")).toBeLessThan(onboard.indexOf("superflow_set_site_mode"));
+    // No tool hands out a payment link: plans are picked in the portal, before care is turned on.
+    expect(onboard).not.toContain("superflow_get_payment_link");
+    expect(onboard.indexOf("Settings > Billing")).toBeGreaterThan(0);
+    expect(onboard.indexOf("Settings > Billing")).toBeLessThan(onboard.indexOf("superflow_set_site_mode"));
     expect(onboard).toContain("Never ask for card details.");
     expect(onboard).toContain("Do not send them to buy a second plan.");
     const careStop = onboard.indexOf("**Stop:** explain care");
@@ -73,7 +78,8 @@ describe("playbooks (skills/*/SKILL.md)", () => {
     expect(onboard.indexOf("`confirm: true`", careStop)).toBeGreaterThan(careStop);
     expect(onboard).toContain("no more often than every 20 seconds");
     expect(onboard).toContain("Never retry a credits refusal.");
-    // Invites send real email: never in the setup steps, only offered at the end.
-    expect(onboard.indexOf("superflow_invite_guest")).toBeGreaterThan(onboard.indexOf("## 7. What next"));
+    // Invites send real email and are done in the portal: no tool invites, and it is mentioned only at the end.
+    expect(onboard).not.toContain("superflow_invite_guest");
+    expect(onboard.indexOf("Settings > Users")).toBeGreaterThan(onboard.indexOf("## 7. What next"));
   });
 });

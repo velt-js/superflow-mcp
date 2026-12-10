@@ -45,5 +45,7 @@ describe("login scopes", () => {
     expect(help).toContain(`Default: ${DEFAULT_LOGIN_SCOPES.join(" ")}`);
     for (const scope of OPT_IN_SCOPES) expect(help).toContain(scope);
     expect(help).toContain("cannot be changed later");
+    expect(help).toContain("Create your account in the Superflow portal first.");
+    expect(help.toLowerCase()).not.toContain("sign up");
   });
 });

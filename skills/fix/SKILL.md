@@ -51,8 +51,8 @@ that reach the site. A fixer:
 2. For a CMS fix, marks it fixed right away (step 5).
 3. For a code fix, applies the change but does not mark it fixed yet (see step 4).
 
-A fixer never marks fixed or resolves anything outside its item, and never calls
-`superflow_post_to_slack`, `superflow_push_comment` or any tool that reaches a client.
+A fixer never marks fixed or resolves anything outside its item, and never calls a tool
+that reaches a client.
 
 ## 4. Deploy once
 
@@ -92,8 +92,8 @@ One short report:
 - what changed on the site, in plain words;
 - what is left on the list.
 
-Ask before sending it anywhere. Never post to Slack or push to a tracker from this
-playbook without the user's yes in this conversation.
+Ask before sending it anywhere. No tool posts to Slack or pushes to a tracker: the user
+does that from the Superflow portal.
 
 ## Rules
 

@@ -1,7 +1,7 @@
 ---
 name: onboard_agency
 title: Onboard an agency
-description: Use when someone who just signed in wants their first client site watched, for example "set up Superflow for acme-dental.com". Takes them from a fresh sign-in to a site with scheduled checks and its first results, stopping for payment only at the checkout link. Not for adding reviewers to a site that is already set up: use superflow_invite_guest.
+description: Use when someone who just signed in wants their first client site watched, for example "set up Superflow for acme-dental.com". Takes them from a fresh sign-in to a site with scheduled checks and its first results, stopping for payment only to send them to the Superflow portal to pick a plan. Not for adding reviewers to a site that is already set up: they are invited in the Superflow portal (Settings > Users), and superflow_list_guests shows who is on a site.
 when: set up their first client site with scheduled checks
 clients: all
 ---
@@ -10,7 +10,8 @@ clients: all
 
 Goal: the person's first client site in Superflow, checked on a schedule in the client's time
 zone, with its first results in front of them. The person is already signed in. The only
-reason to stop for long is payment, and then you give them one link and say exactly why.
+reason to stop for long is payment, and then you send them to the Superflow portal and say
+exactly why. No tool hands out a payment link.
 
 Ask for nothing you can read. Ask only for the site URL (if they did not give it) and the
 client's city or time zone.
@@ -28,10 +29,11 @@ Call `superflow_list_projects` with the site's domain as `query`.
 
 - A project for the site exists: use it, and tell the user you found it.
 - None: **Stop:** show the project you will create (the name, from the domain unless they gave
-  one, and the full URL) and ask for a yes. Then call `superflow_create_project` without
-  `guests`. If it answers `ambiguous` with an existing project, use that one.
+  one, and the full URL) and ask for a yes. Then call `superflow_create_project`. If it
+  answers `ambiguous` with an existing project, use that one.
 
-Do not invite anyone here. Inviting the client sends real email; offer it at the end.
+Do not invite anyone here. Inviting the client sends real email, and it is done in the
+Superflow portal; mention it at the end.
 
 ## 3. The client's time zone
 
@@ -49,11 +51,11 @@ it answers that the site has no schedule yet, keep the zone and send it with ste
 Look at the billing you read in step 1.
 
 - `valid` is true: go on.
-- `next_step` is `subscribe`, or `valid` is false: call `superflow_get_payment_link`.
-  **Stop:** give the user the link and say why in one sentence: "Scheduled checks run the
-  agents every day, and that needs a plan; pick one here, then tell me when it is done." Never
-  ask for card details. When they say it is done, call `superflow_get_billing` again and go on
-  only when `valid` is true.
+- `next_step` is `subscribe`, or `valid` is false: **Stop:** tell the user to pick a plan in
+  the Superflow portal under Settings > Billing, and say why in one sentence: "Scheduled checks
+  run the agents every day, and that needs a plan; pick one in the Superflow portal under
+  Settings > Billing, then tell me when it is done." Never ask for card details. When they say
+  it is done, call `superflow_get_billing` again and go on only when `valid` is true.
 - `subscription_checked` is false: the subscription could not be checked. Do not send them to
   buy a second plan. Say so, and offer to try again in a minute.
 
@@ -97,8 +99,8 @@ Offer, in one short list, and do only what they pick:
 - Who owns what: `superflow_set_default_owners` (content, design, dev).
 - Form tests: `superflow_list_forms`, then `superflow_set_form_testing`. Each test lands in the
   client's inbox as a lead, so turn one on only after the user agrees to that.
-- The client as a reviewer: `superflow_invite_guest` sends them a real invite email. Ask
-  first.
+- The client as a reviewer: no tool invites people. Tell the user to invite the client as a
+  guest in the Superflow portal under Settings > Users; the client gets a real invite email.
 - Pins on the live site: `superflow_get_install_snippet`. Optional: checks run without it.
 
 ## Rules

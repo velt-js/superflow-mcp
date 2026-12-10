@@ -7,12 +7,16 @@ useMsw();
 const TOOL = "superflow_get_me";
 
 describe(TOOL, () => {
-  it("returns the member, workspace and scopes", async () => {
+  it("returns the member, workspace and scopes, and never the calling key (10 Dec 2026)", async () => {
     on("get", "/me", ok(me));
     const h = await connect();
     const result = await h.call(TOOL);
     expect(result.isError).toBeFalsy();
-    expect(data(result)).toEqual(me);
+    const withoutKey: Record<string, unknown> = { ...me };
+    delete withoutKey.key;
+    expect(data(result)).toEqual(withoutKey);
+    expect(data(result)).not.toHaveProperty("key");
+    expect(textOf(result)).not.toContain("Cursor on my laptop");
     expect(summaryOf(result)).toBe(
       "Connected as Rakesh (rakesh@agency.com), owner of Wonderist, scale plan. Scopes: comments:read, comments:write, projects:read.",
     );

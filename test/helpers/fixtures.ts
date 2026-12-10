@@ -4,13 +4,11 @@ import type {
   Agent,
   AgentPack,
   Finding,
-  Integration,
   Run,
   RunEstimate,
   Schedule,
   CommentCompact,
   CommentFull,
-  InviteResponse,
   ListEnvelope,
   Me,
   Member,
@@ -231,21 +229,6 @@ export const customStatus: Status = {
 
 export const projectStatuses: Status[] = [statuses[0] as Status, customStatus, statuses[2] as Status];
 
-export const memberInvite: InviteResponse = {
-  invited: [{ email: "jen@agency.com", sent: true }],
-  skipped: [{ email: "rakesh@agency.com", reason: "already_member" }],
-  seats: { before: { used: 3, total: 10 }, after: { used: 4, total: 10 } },
-};
-
-export const guestInvite: InviteResponse = {
-  invited: [
-    { email: "dana@acme.com", sent: true },
-    { email: "lee@acme.com", sent: false },
-  ],
-  skipped: [],
-  seats: { before: { used: 2, total: null }, after: { used: 4, total: null } },
-};
-
 export const organization: Organization = {
   id: "org_key1",
   name: "Wonderist",
@@ -416,22 +399,3 @@ export const agentSchedule: Schedule = {
   agents: [{ id: "agt_legal1", name: "Legal footer" }],
   pack: null,
 };
-
-export const slackIntegration: Integration = {
-  id: "int_1a2b3c",
-  type: "slack",
-  name: "Acme workspace",
-  detail: "#design-feedback",
-  status: "connected",
-  connected_at: "2026-09-01T10:00:00Z",
-};
-
-export const jiraIntegration: Integration = {
-  id: "int_7g8h9i",
-  type: "jira",
-  name: "Acme Jira",
-  detail: "example.atlassian.net",
-  status: "connected",
-  connected_at: "2026-09-02T10:00:00Z",
-};
-
