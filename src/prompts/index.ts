@@ -22,7 +22,7 @@ const SAFETY_RULES = [
 ];
 
 const WRITE_RULE =
-  "- Do not call any write tool (create, update, resolve, reopen, reply, delete, bulk update, attachment, invite, verify install, run agents, schedule, push to a tracker, post to Slack) until the user explicitly says yes in this conversation. For bulk changes, run a dry run first and show it.";
+  "- Do not call any write tool (create, update, resolve, reopen, reply, delete, bulk update, attachment, verify install, run agents, schedule, push to a tracker, post to Slack) until the user explicitly says yes in this conversation. For bulk changes, run a dry run first and show it.";
 
 const READ_ONLY_RULE =
   "- Writes are disabled on this server (SUPERFLOW_READ_ONLY=true), so the write tools are not available. Present every change as a recommendation the user can apply in Superflow. Do not try to apply it.";
@@ -387,7 +387,7 @@ export function registerPrompts(server: McpServer, options: PromptOptions): void
     "onboard_client",
     {
       title: "Onboard a client",
-      description: "Set up a new client: create the project, invite their reviewers as guests, hand over the install snippet, and check the install. Asks before every write.",
+      description: "Set up a new client: create the project, hand over the install snippet, check the install, and say how to invite their reviewers as guests in the Superflow portal. Asks before every write.",
       argsSchema: {
         name: z.string().min(1).describe("Client or project name, for example Acme Dental."),
         site_url: z.string().min(1).describe("The client's site URL or domain, for example https://acme.com."),
@@ -424,11 +424,11 @@ export function registerPrompts(server: McpServer, options: PromptOptions): void
           check,
           `2. Show the user the project you will create: name, site URL and platform. After a clear yes, call superflow_create_project with ${json(createArgs)}. If it answers ambiguous with an existing project, use that project and tell the user.`,
           emails.length > 0
-            ? `3. Tell the user that these people will get a real invite email as guests of the project: ${emails.join(", ")}. After a clear yes, call superflow_invite_guest with ${json({ project: created, emails })}. Report anyone skipped or whose email was not sent.`
-            : `3. Ask the user whether to invite client reviewers as guests. Invites send real email, so invite only after a clear yes, with superflow_invite_guest ${json({ project: created, emails: ["reviewer@client.com"] })}.`,
+            ? `3. Guests are invited in the Superflow portal, not with a tool. Tell the user to invite ${emails.join(", ")} as guests of the project in Superflow under Settings > Users. Each person gets a real invite email.`
+            : "3. Ask the user whether client reviewers should be invited as guests. Guests are invited in the Superflow portal under Settings > Users, not with a tool, and each person gets a real invite email.",
           `4. Call superflow_get_install_snippet with ${json({ project: created, ...(builtWith ? { platform: builtWith } : {}) })}. Give the user the script tag and the steps for their platform.`,
           `5. When the user says the snippet is on the site, ask whether to check it. After a yes, call superflow_verify_install with ${json({ project: created })} and explain the verdict. If it is not installed yet, say what to fix and offer to check again.`,
-          "6. Finish with a short summary: the project link, who was invited, and the install status.",
+          "6. Finish with a short summary: the project link, who to invite in the portal, and the install status.",
         ];
       }
       return message(lines, options, true);

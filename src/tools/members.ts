@@ -1,9 +1,8 @@
-// Member and guest admin tools: invite and remove members, list, invite and remove guests.
-import { randomUUID } from "node:crypto";
+// Member and guest admin tools: remove members, list and remove guests. Invites are sent from the
+// Superflow portal (Settings > Users), not from here.
 import { z } from "zod";
 import { SuperflowApiError } from "../client/api.ts";
 import type {
-  InviteResponse,
   ListEnvelope,
   Member,
   RemoveGuestResponse,
@@ -14,61 +13,8 @@ import { CONFIRM_REMOVE_GUEST_MESSAGE, CONFIRM_REMOVE_MEMBER_MESSAGE, isConfirme
 import { confirmationResult, okResult, plural } from "../lib/format.ts";
 import { findOne } from "../lib/match.ts";
 import { READ_HINTS, defineTool, hints } from "./define.ts";
-import { asData, join, nameList, ofTotal } from "./helpers.ts";
-import { confirmSchema, idempotencySchema, inviteEmailsSchema, projectRefSchema } from "./schemas.ts";
-
-const SKIP_REASONS: Record<string, string> = {
-  already_member: "already a member",
-  already_guest: "already a guest",
-  duplicate: "listed twice",
-};
-
-/** "Invited 2 members: a, b. Skipped 1: c (already a member). Member seats: 5 of 10 used (was 3)." */
-function inviteSummary(result: InviteResponse, kind: "member" | "guest", where: string): string {
-  const invited = result.invited ?? [];
-  const skipped = result.skipped ?? [];
-  const unsent = invited.filter((invite) => !invite.sent).map((invite) => invite.email);
-  const seats = result.seats;
-  return join(
-    invited.length > 0
-      ? `Invited ${plural(invited.length, kind)}${where}: ${nameList(invited.map((i) => i.email), 10)}.`
-      : `Nobody new was invited${where}.`,
-    skipped.length > 0 &&
-      `Skipped ${skipped.length}: ${skipped
-        .slice(0, 10)
-        .map((s) => `${s.email} (${SKIP_REASONS[s.reason] ?? s.reason})`)
-        .join(", ")}.`,
-    unsent.length > 0 && `The invite email could not be sent to ${nameList(unsent, 10)}. Tell the user so they can let those people know.`,
-    seats?.after &&
-      `${kind === "member" ? "Member" : "Guest"} seats: ${ofTotal(seats.after.used, seats.after.total)} used${
-        seats.before && seats.before.used !== seats.after.used ? ` (was ${seats.before.used})` : ""
-      }.`,
-  );
-}
-
-export const inviteMember = defineTool({
-  name: "superflow_invite_member",
-  title: "Invite members",
-  description: [
-    "Invite people to the Superflow workspace as members (your team). Members see and work on every project. This sends each person a real invite email right away, and each new member takes a member seat.",
-    "Emails that already belong to members are skipped, not invited again (and nothing is sent to them). Up to 10 emails per call.",
-    "For clients and reviewers who should see one project only use superflow_invite_guest. Ask the user before inviting anyone.",
-    'Example: {"emails": ["jen@agency.com"]}',
-  ].join("\n"),
-  inputSchema: {
-    emails: inviteEmailsSchema("People to invite as members"),
-    idempotency_key: idempotencySchema,
-  },
-  annotations: hints(false, false, false, true),
-  write: true,
-  async run(args, { api }) {
-    const result = await api.call<InviteResponse>("inviteMembers", {
-      // Generated once per tool call, so the client's own retries cannot send the email twice.
-      body: { emails: args.emails, idempotency_key: args.idempotency_key ?? randomUUID() },
-    });
-    return okResult(inviteSummary(result, "member", ""), asData(result));
-  },
-});
+import { asData, join, nameList } from "./helpers.ts";
+import { confirmSchema, projectRefSchema } from "./schemas.ts";
 
 function memberLabel(member: RemoveMemberPreview["member"] | undefined, fallback: string): string {
   if (!member) return fallback;
@@ -145,7 +91,7 @@ export const listGuests = defineTool({
   title: "List guests",
   description: [
     "List the guests of one project: clients and reviewers invited to that project only, with when they were invited.",
-    "Use it before inviting (to avoid duplicates) or before removing a guest.",
+    "Use it to see who a project is shared with, or before removing a guest. Guests are invited in the Superflow portal (Settings > Users), not with a tool.",
     "For your team plus a project's guests use superflow_list_members with project.",
     'Example: {"project": "Acme Dental"}',
   ].join("\n"),
@@ -158,32 +104,6 @@ export const listGuests = defineTool({
     const names = items.map((g) => (g.email ? `${g.name} (${g.email})` : g.name));
     const summary = `${plural(items.length, "guest")} on project "${args.project}"${names.length ? `: ${nameList(names, 8)}` : ""}.`;
     return okResult(summary, asData(list));
-  },
-});
-
-export const inviteGuest = defineTool({
-  name: "superflow_invite_guest",
-  title: "Invite guests",
-  description: [
-    "Invite clients or reviewers as guests of one project. Guests see and comment on that project only. This sends each person a real invite email right away.",
-    "Emails that are already guests of the project, or members, are skipped (and nothing is sent to them). Up to 10 emails per call.",
-    "For teammates who should see every project use superflow_invite_member. Ask the user before inviting anyone.",
-    'Example: {"project": "Acme Dental", "emails": ["dana@acme.com"]}',
-  ].join("\n"),
-  inputSchema: {
-    project: projectRefSchema,
-    emails: inviteEmailsSchema("People to invite as guests"),
-    idempotency_key: idempotencySchema,
-  },
-  annotations: hints(false, false, false, true),
-  write: true,
-  async run(args, { api }) {
-    const result = await api.call<InviteResponse>("inviteGuests", {
-      path: { project: args.project },
-      // Generated once per tool call, so the client's own retries cannot send the email twice.
-      body: { emails: args.emails, idempotency_key: args.idempotency_key ?? randomUUID() },
-    });
-    return okResult(inviteSummary(result, "guest", ` to ${args.project}`), asData(result));
   },
 });
 
@@ -227,4 +147,4 @@ export const removeGuest = defineTool({
   },
 });
 
-export const memberTools = [inviteMember, removeMember, listGuests, inviteGuest, removeGuest];
+export const memberTools = [removeMember, listGuests, removeGuest];

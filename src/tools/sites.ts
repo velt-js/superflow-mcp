@@ -1,8 +1,8 @@
 // Site settings (spec addendum "Settings tools"): the monitoring mode (care or watch), the time
 // zone scheduled checks run in, and the Forms agent's tests. Each goes through the same service
 // the portal's settings screens call, so the two never disagree.
-// Site Care runs (plans/care-check-api.md flow 7): start a check now, read a run's fix-ready
-// result, and set the webhook the same result is POSTed to.
+// Site Care runs (plans/care-check-api.md flow 7): start a check now and read a run's fix-ready
+// result. The webhook the result is POSTed to is set in the portal, not here.
 import { z } from "zod";
 import { SuperflowApiError } from "../client/api.ts";
 import type { ApiClient } from "../client/api.ts";
@@ -101,7 +101,7 @@ export const getSiteMonitoring = defineTool({
   description: [
     "Whether a site is in care (Superflow runs the agents on a schedule) or watch (Version history only, no agent runs), with the cadence, the time zone, the agents, the last run and the Version history schedule.",
     "It also says where each finished Site Care run goes and what starts one: webhook_report (the address and format, 2 is the detailed result), slack_report (the channel), deploy_link (the Vercel project or GitHub repository whose deploys start a check) and check_hook (whether a check trigger URL exists and when it was last used; the URL itself is shown once in Superflow and never here).",
-    "Use it before changing the mode, cadence or time zone. To change them use superflow_set_site_mode or superflow_set_site_timezone; to set the webhook use superflow_set_site_webhook; to start a check now use superflow_run_site_care.",
+    "Use it before changing the mode, cadence or time zone. To change them use superflow_set_site_mode or superflow_set_site_timezone; the webhook report is set in the Superflow portal, in the site's Site Care settings; to start a check now use superflow_run_site_care.",
     'Example: {"project": "dental-smiles.com"}',
   ].join("\n"),
   inputSchema: { project: projectRefSchema },
@@ -520,48 +520,4 @@ export const getSiteCareRun = defineTool({
   },
 });
 
-export const setSiteWebhook = defineTool({
-  name: "superflow_set_site_webhook",
-  title: "Set a site's webhook report",
-  description: [
-    "Set or remove the address each finished Site Care run of a site is POSTed to (the webhook report). version 2 sends the detailed result, the same body superflow_get_site_care_run returns: each failing check with what is wrong, where and how to fix it. version 1 sends the summary. Left out, the site keeps its format (1 for a webhook saved before).",
-    "The body is not signed, and this tool never takes or returns a signing secret. Whoever receives it should treat a POST as a signal and read the run with superflow_get_site_care_run before acting on it.",
-    "url null removes the webhook. Check the current one with superflow_get_site_monitoring. The Slack report, the deploy link and the check trigger URL are set in Superflow, not here.",
-    'Example: {"project": "dental-smiles.com", "url": "https://hooks.example.com/superflow", "version": 2}',
-  ].join("\n"),
-  inputSchema: {
-    project: projectRefSchema,
-    url: z
-      .string()
-      .trim()
-      .min(1)
-      .max(2048)
-      .nullable()
-      .describe("A public https address that takes a POST of each finished run, or null to remove the webhook."),
-    version: z
-      .union([z.literal(1), z.literal(2)])
-      .optional()
-      .describe("2: the detailed result (what, where and how to fix). 1: the summary. Left out, the site keeps its format."),
-  },
-  annotations: hints(false, false, true, true),
-  write: true,
-  async run(args, { api }) {
-    if (args.url === null && args.version !== undefined) return invalidInput("version needs a url: pass the address with it, or url null alone to remove the webhook.");
-    if (args.url !== null && !isHttps(args.url)) return invalidInput(`url must be an https address, got "${args.url}".`);
-    const site = await api.call<SiteMonitoring>("updateSiteMonitoring", {
-      path: { project: args.project },
-      body: { webhook_report: args.url === null ? null : compact({ url: args.url, version: args.version }) },
-    });
-    const name = site.project?.name ?? args.project;
-    const version = site.webhook_report?.version ?? args.version;
-    return okResult(
-      args.url === null
-        ? `Webhook report of ${name} removed.`
-        : `Each finished Site Care run of ${name} is now POSTed to ${hostOf(site.webhook_report?.url ?? args.url)}${version ? ` (${version === 2 ? "the detailed result, the same body as superflow_get_site_care_run" : "the summary"})` : ""}. The body is not signed: read the run with superflow_get_site_care_run before acting on a POST.`,
-      asData(site),
-      { untrusted: false },
-    );
-  },
-});
-
-export const siteTools = [getSiteMonitoring, setSiteMode, setSiteTimezone, listForms, setFormTesting, runSiteCare, getSiteCareRun, setSiteWebhook];
+export const siteTools = [getSiteMonitoring, setSiteMode, setSiteTimezone, listForms, setFormTesting, runSiteCare, getSiteCareRun];

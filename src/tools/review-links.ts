@@ -1,16 +1,13 @@
-// Review link tools: list, create and revoke public review links (preview shares).
-import { randomUUID } from "node:crypto";
+// Review link tools: list and revoke public review links (preview shares). Links are made in the
+// Superflow portal, in the project's share settings, not from here.
 import { z } from "zod";
 import { SuperflowApiError } from "../client/api.ts";
 import type { ListEnvelope, ReviewLink, RevokeReviewLinkResponse } from "../client/types.ts";
 import { CONFIRM_REVOKE_REVIEW_LINK_MESSAGE, isConfirmed } from "../lib/confirm.ts";
 import { confirmationResult, errorResult, okResult, plural } from "../lib/format.ts";
 import { READ_HINTS, defineTool, hints } from "./define.ts";
-import { asData, join } from "./helpers.ts";
-import { confirmSchema, idempotencySchema, projectRefSchema } from "./schemas.ts";
-
-const VISIBILITY_NOTE =
-  "Anyone with the link can open the project's site with the Superflow toolbar and see and add comments as a guest, without an invite.";
+import { asData } from "./helpers.ts";
+import { confirmSchema, projectRefSchema } from "./schemas.ts";
 
 export const listReviewLinks = defineTool({
   name: "superflow_list_review_links",
@@ -18,7 +15,7 @@ export const listReviewLinks = defineTool({
   description: [
     "List the active review links: public links that let anyone open a project's site with the Superflow toolbar and comment as a guest.",
     "Use it to see which projects are shared this way, or to get a link id before revoking it with superflow_revoke_review_link.",
-    "Not for the people invited to a project: use superflow_list_guests. To make a new link use superflow_create_review_link.",
+    "Not for the people invited to a project: use superflow_list_guests. New links are made in the Superflow portal, in the project's share settings.",
     'Example: {"project": "Acme Dental"}',
   ].join("\n"),
   inputSchema: {
@@ -37,31 +34,6 @@ export const listReviewLinks = defineTool({
       `${plural(items.length, "active review link")}${shown ? `: ${shown}${items.length > 5 ? ", ..." : ""}` : ""}.`,
       asData(list),
     );
-  },
-});
-
-export const createReviewLink = defineTool({
-  name: "superflow_create_review_link",
-  title: "Create a review link",
-  description: [
-    `Create a public review link for a project. ${VISIBILITY_NOTE} The project becomes visible to anyone who has the link.`,
-    "Creating links is only available to Velt-internal accounts for now: other callers get a forbidden error. A project has at most one active link; creating again returns it. While the link is active the project is in preview, which blocks archiving, install checks and settings changes.",
-    "Ask the user before creating one, and tell them who will be able to see the project. To invite specific people instead use superflow_invite_guest. To stop sharing use superflow_revoke_review_link.",
-    'Example: {"project": "Acme Dental"}',
-  ].join("\n"),
-  inputSchema: {
-    project: projectRefSchema,
-    idempotency_key: idempotencySchema,
-  },
-  annotations: hints(false, false, false, true),
-  write: true,
-  async run(args, { api }) {
-    const link = await api.call<ReviewLink>("createReviewLink", {
-      // Generated once per tool call, so the client's own retries cannot create two links.
-      body: { project: args.project, idempotency_key: args.idempotency_key ?? randomUUID() },
-    });
-    const summary = join(`Created a review link for ${args.project}: ${link.url} (${link.id}).`, link.note ?? VISIBILITY_NOTE);
-    return okResult(summary, asData(link));
   },
 });
 
@@ -106,4 +78,4 @@ export const revokeReviewLink = defineTool({
   },
 });
 
-export const reviewLinkTools = [listReviewLinks, createReviewLink, revokeReviewLink];
+export const reviewLinkTools = [listReviewLinks, revokeReviewLink];

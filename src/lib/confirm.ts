@@ -65,9 +65,6 @@ export const CONFIRM_DELETE_TAG_MESSAGE = `Nothing was deleted. Show the user th
 
 export const CONFIRM_MERGE_TAGS_MESSAGE = `Nothing was merged. Show the user both tags and how many comments would change, and ask whether to merge them. Every comment with the first tag gets the second one instead, in every project, and the first tag is gone. ${TAG_REWRITE_UPDATED_NOTE} If the user says yes, call superflow_merge_tags again with confirm: true and no cursor, so the job starts at the first comment (a cursor with confirm merges only from that point on: use it only when the user wants just the rest). ${TAG_REWRITE_STEPS} Keep confirm: true on every call of the job.`;
 
-export const CONFIRM_CREATE_API_KEY_MESSAGE =
-  "Nothing was created. Show the user the label, scopes and expiry, and ask whether to create the key. Its token will appear once, in this conversation. If the user says yes, call superflow_create_api_key again with confirm: true.";
-
 export const CONFIRM_REVOKE_API_KEY_MESSAGE =
   "Nothing was revoked. Show the user the key, and ask whether to revoke it. Anything using it stops working at once. If the user says yes, call superflow_revoke_api_key again with confirm: true.";
 

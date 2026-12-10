@@ -195,7 +195,7 @@ export const platformSchema = z
   .optional()
   .describe("What the site is built with: webflow, shopify, wordpress, framer, html, netlify, nextjs, vercel or other.");
 
-/** 1 to 10 email addresses. Invite tools send each one a real email. */
+/** 1 to 10 email addresses (superflow_create_project guests). Each one gets a real invite email. */
 export const inviteEmailsSchema = (who: string) =>
   z
     .array(z.string().email())

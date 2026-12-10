@@ -1,7 +1,7 @@
 ---
 name: onboard_agency
 title: Onboard an agency
-description: Use when someone who just signed in wants their first client site watched, for example "set up Superflow for acme-dental.com". Takes them from a fresh sign-in to a site with scheduled checks and its first results, stopping for payment only at the checkout link. Not for adding reviewers to a site that is already set up: use superflow_invite_guest.
+description: Use when someone who just signed in wants their first client site watched, for example "set up Superflow for acme-dental.com". Takes them from a fresh sign-in to a site with scheduled checks and its first results, stopping for payment only at the checkout link. Not for adding reviewers to a site that is already set up: they are invited in the Superflow portal (Settings > Users), and superflow_list_guests shows who is on a site.
 when: set up their first client site with scheduled checks
 clients: all
 ---
@@ -31,7 +31,8 @@ Call `superflow_list_projects` with the site's domain as `query`.
   one, and the full URL) and ask for a yes. Then call `superflow_create_project` without
   `guests`. If it answers `ambiguous` with an existing project, use that one.
 
-Do not invite anyone here. Inviting the client sends real email; offer it at the end.
+Do not invite anyone here. Inviting the client sends real email, and it is done in the
+Superflow portal; mention it at the end.
 
 ## 3. The client's time zone
 
@@ -97,8 +98,8 @@ Offer, in one short list, and do only what they pick:
 - Who owns what: `superflow_set_default_owners` (content, design, dev).
 - Form tests: `superflow_list_forms`, then `superflow_set_form_testing`. Each test lands in the
   client's inbox as a lead, so turn one on only after the user agrees to that.
-- The client as a reviewer: `superflow_invite_guest` sends them a real invite email. Ask
-  first.
+- The client as a reviewer: no tool invites people. Tell the user to invite the client as a
+  guest in the Superflow portal under Settings > Users; the client gets a real invite email.
 - Pins on the live site: `superflow_get_install_snippet`. Optional: checks run without it.
 
 ## Rules

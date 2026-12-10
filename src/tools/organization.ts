@@ -120,7 +120,7 @@ export const listActivity = defineTool({
       .string()
       .min(1)
       .optional()
-      .describe("Only this API action, for example updateComment, bulkUpdateComments, inviteGuests or deleteProject."),
+      .describe("Only this API action, for example updateComment, bulkUpdateComments, createProject or deleteProject."),
     since: dateSchema("Changes at or after."),
     until: dateSchema("Changes before."),
     limit: limitSchema,
