@@ -61,10 +61,10 @@ sends an invite or removes anyone: people are invited and removed in the Superfl
 - Switch my email digest to weekly and only email me about my own threads.
 - Archive the Acme project, we are done with it.
 
-## Agents and integrations
+## Agents
 
-Runs spend AI credits: the assistant estimates first and asks. Pushes and Slack posts land
-in your team's own tools, so it asks before those too.
+Runs spend AI credits: the assistant estimates first and asks. Pushing to a tracker, posting
+to Slack and connecting tools are done in the Superflow portal, not from the assistant.
 
 - Estimate a full run of the Pre-Launch pack on Acme, then run it.
 - Is the run finished yet? What did it find, by severity?
@@ -73,9 +73,7 @@ in your team's own tools, so it asks before those too.
 - Add the Legal footer agent to the Pre-Launch pack.
 - Run the Pre-Launch pack on Acme every Monday at 9am Berlin time.
 - Which schedules do we have, and did the last runs go through?
-- Push the critical comments on Acme's pricing page to Jira, project WEB (id 10001).
-- Connect our Jira to Superflow.
-- Post the open critical comments on Acme to #design-feedback in Slack.
+- Which comments on Acme's pricing page are already linked to a Jira issue?
 
 ## Prompts that ship with the server
 
@@ -88,4 +86,4 @@ Your client may show these as slash commands or templates.
 - `find_duplicates`: near-duplicate comments and which to keep.
 - `launch_checklist`: install status, guests, open comments by priority, and pages nobody has reviewed.
 - `onboard_client`: create a project for a new client, hand over the install snippet and check it, and say how to invite their reviewers in the portal.
-- `prelaunch_run`: estimate the credits, run the agents, summarize the findings by severity, and offer to push the critical ones to Jira.
+- `prelaunch_run`: estimate the credits, run the agents, summarize the findings by severity, and list the critical ones to push to Jira from the Superflow portal.

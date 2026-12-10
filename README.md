@@ -2,7 +2,7 @@
 
 Talk to your [Superflow](https://usesuperflow.ai) comments from Claude Code, Claude Desktop, Cursor, Gemini CLI, claude.ai, ChatGPT or any MCP client.
 
-Superflow is a visual feedback and AI review layer for websites. Your team, your clients and AI review agents leave comments pinned on live pages. With this MCP server your assistant can read that feedback, filter and count it, reply, resolve, triage in bulk, and draft client updates. It can also run the admin side: create a project for a new client, hand over the install snippet and check it, and manage statuses, tags and the team. And it can run the AI review agents (with a credit estimate first), schedule them, push findings to Jira, Asana, ClickUp or Monday, and post to Slack. All without leaving the editor or the chat.
+Superflow is a visual feedback and AI review layer for websites. Your team, your clients and AI review agents leave comments pinned on live pages. With this MCP server your assistant can read that feedback, filter and count it, reply, resolve, triage in bulk, and draft client updates. It can also run the admin side: create a project for a new client, hand over the install snippet and check it, and manage statuses, tags and the team. And it can run the AI review agents (with a credit estimate first), and schedule them. All without leaving the editor or the chat.
 
 ## Two ways to connect
 
@@ -10,7 +10,7 @@ Superflow is a visual feedback and AI review layer for websites. Your team, your
 |---|---|---|
 | What | `npx -y @usesuperflow/mcp`, a small bridge on your machine: stdio to your client, the hosted server behind it | `https://api.usesuperflow.ai/mcp`, nothing to install |
 | Auth | `npx -y @usesuperflow/mcp login` (browser sign-in), or an API key in `SUPERFLOW_API_KEY` | OAuth, or the same API key as a bearer token |
-| Tools | 96 tools: playbooks, checks (failing checks, site score, mark fixed, exclude, owners, reject), site settings (care or watch, time zone, form tests, Site Care checks), comments (read, filter, search, count, export, update, resolve, reply, bulk), admin (projects, pages, members, guests, statuses, tags, workspace, review links, notifications, API keys, billing and invoices), and agents, runs, schedules and integrations | Workspace, project, agent and analytics tools |
+| Tools | 89 tools: playbooks, checks (failing checks, site score, mark fixed, exclude, owners, reject), site settings (care or watch, time zone, form tests, Site Care checks), comments (read, filter, search, count, export, update, resolve, reply, bulk), admin (projects, pages, members, guests, statuses, tags, workspace, review links, notifications, billing and invoices), and agents, runs and schedules | Workspace, project, agent and analytics tools |
 | Best for | Claude Code, Claude Desktop, Cursor, Gemini CLI | claude.ai, ChatGPT, the Claude API, any remote client |
 
 Both give the same tools, because the local package forwards every request to the hosted server (see [How the local package works](#how-the-local-package-works)). You can use both at once.
@@ -122,8 +122,8 @@ More examples: [`examples/`](examples/).
    - Agents: `agents:read` (agents, packs, estimates, runs, schedules), `agents:write` (create,
      change and delete agents and packs) and `agents:run` (start runs and manage schedules; runs
      spend AI credits). Findings also need `comments:read`.
-   - Integrations: `integrations:read` (connected tools) and `integrations:write` (connect
-     links, push a comment to a tracker, post to Slack; pushing also needs `comments:read`).
+   - Integrations: `integrations:read` and `integrations:write` are for the REST API only. No MCP
+     tool reads a connection, pushes to a tracker or posts to Slack: do that in the Superflow portal.
 
    Leave out the write scopes for a read-only key. A tool whose scope the key lacks answers with a clear forbidden error.
 4. Pick an expiry, then copy the key. It is shown once. Superflow stores only a hash.
@@ -151,10 +151,11 @@ account in the Superflow portal first.
   same consent screen the hosted connector uses. No key is copied by hand.
 - It asks for the scopes the tools need: `workspace:read`, `projects:read`, `projects:write`,
   `agents:read`, `agents:run`, `agents:write`, `analytics:read`, `comments:read`,
-  `comments:write`, `integrations:read`, `integrations:write` and `ingest`. Untick any on the
+  `comments:write`, `integrations:read`, `integrations:write` and `ingest` (no MCP tool uses the
+  two integrations scopes since 10 Dec 2026; they serve the REST API). Untick any on the
   consent screen. Four are left out, so you ask for them by name: `users:invite` (posts comments
-  as an existing project guest), `users:write` (no tool needs it: members and guests are removed in the Superflow portal), `workspace:write` (revokes API
-  keys, renames the workspace) and `users:read` (no tool needs it).
+  as an existing project guest), `users:write` (no tool needs it: members and guests are removed in the Superflow portal), `workspace:write` (renames the
+  workspace; API keys are revoked in the Superflow portal) and `users:read` (no tool needs it).
 - `--scope` replaces that list, to narrow it or to add one of the four. Name every scope you
   want, separated by spaces or commas. A sign-in's scopes cannot be changed afterwards: run
   `login` again with the new list. `npx -y @usesuperflow/mcp login --help` prints both lists.
@@ -187,7 +188,7 @@ Requires Node.js 20 or later.
 
 ### Read-only mode
 
-Set `SUPERFLOW_READ_ONLY=true` and the 51 write tools are not listed, and a call to one is refused on your machine without reaching Superflow. The 45 read tools stay: the assistant can still read, filter, count and export, look up projects, guests, the workspace and credit usage, read agents, runs, findings, schedules and integrations, estimate what a run would cost, and get a link to connect a tool (those two only read). The prompts still work. For a hard guarantee, and prompts and server instructions that present changes as recommendations, also use a key without the write scopes (`comments:write`, `projects:write`, `users:invite`, `users:write`, `workspace:write`, `agents:write`, `agents:run`, `integrations:write`, `ingest`).
+Set `SUPERFLOW_READ_ONLY=true` and the 48 write tools are not listed, and a call to one is refused on your machine without reaching Superflow. The 41 read tools stay: the assistant can still read, filter, count and export, look up projects, guests, the workspace and credit usage, read agents, runs, findings and schedules, and estimate what a run would cost (that one only reads). The prompts still work. For a hard guarantee, and prompts and server instructions that present changes as recommendations, also use a key without the write scopes (`comments:write`, `projects:write`, `users:invite`, `users:write`, `workspace:write`, `agents:write`, `agents:run`, `integrations:write`, `ingest`).
 
 ```bash
 claude mcp add superflow -e SUPERFLOW_API_KEY=sf_pat_... -e SUPERFLOW_READ_ONLY=true -- npx -y @usesuperflow/mcp
@@ -219,7 +220,7 @@ A check is one kind of problem the agents look for (`link-broken`, `image-alt`, 
 
 | Tool | What it does |
 |---|---|
-| `superflow_get_site_monitoring` | Whether a site is in care (agents run on a schedule) or watch (Version history only), with the cadence, time zone, the run in progress, and its webhook, Slack report, deploy link and check trigger (all set in the Superflow portal). |
+| `superflow_get_site_monitoring` | Whether a site is in care (agents run on a schedule) or watch (Version history only), with the cadence, time zone and the run in progress. Where finished runs are reported (webhook, Slack) and what starts a check (deploy link, check trigger) are seen and set in the Superflow portal, never returned by a tool. |
 | `superflow_set_site_mode` | Moves a site to care or watch. care runs agents and spends AI credits, so it needs `confirm: true`; on a site never monitored it starts a full check now. |
 | `superflow_set_site_timezone` | The time zone scheduled checks and Version history captures run in. |
 | `superflow_list_forms` | The forms the Forms agent found on a site, with their test settings and last result. |
@@ -314,13 +315,7 @@ Tags are workspace-wide and live on the comments: a tag exists while some commen
 
 #### Integrations
 
-| Tool | What it does |
-|---|---|
-| `superflow_list_integrations` | Connected tools: Slack, Jira, Asana, ClickUp, Monday. |
-| `superflow_get_integration` | One connection and whether it still works. |
-| `superflow_connect_integration` | A link the user opens to connect a tool. The assistant cannot finish the sign-in. |
-| `superflow_push_comment` | Create a Jira issue or a task from a comment, and link it on the comment. Needs `project_key`; a comment already in that tool returns its link and creates nothing. |
-| `superflow_post_to_slack` | Post a message, with comments, to a Slack channel (needs confirm). |
+No tool reads or uses the workspace's connected tools: seeing or connecting Slack, Jira, Asana, ClickUp or Monday, pushing a comment to a tracker and posting to Slack are done in the Superflow portal (Settings > Integrations). The MCP returns no connection, OAuth, API key or webhook data.
 
 Superflow has three priorities you can set: critical (P0), high (P1) and medium (P2). Removing an assignee or clearing a priority is not supported yet, so the assistant will ask you to do that in the Superflow toolbar. Filters can still find `low` and `none` priority comments and `unassigned` ones.
 
@@ -328,7 +323,7 @@ Every id parameter also takes a name, a site URL or an email, and a comment is g
 
 Some admin changes are not available: a project's site URL cannot change (add extra domains instead), members have no roles beyond owner and admin, and review links have no expiry. Deleting a project is permanent. While a project has an active review link it is in preview: archiving, install checks and settings changes wait until the link is revoked. Site, domain and page addresses are full `https://` URLs.
 
-Some agent and integration features are not available yet: a run cannot be cancelled once started, schedules run on a cron (not when a page changes) with the agents fixed when the schedule is saved, a pack cannot be the default for runs (runs that name no agents use Superflow's default agents), and disconnecting a tool happens in the Superflow portal. Run prices are exact in scan pricing and an estimate in flat pricing; workspaces billed by model usage cannot be priced in advance. Pushing a comment needs the target's ids, not names, every time (a connection has no default project): Jira `KEY:12345` (project key and numeric project id), Asana `<workspace gid>:<project gid>`, ClickUp `<team>:<space>:<list>`, Monday `<board id>`. Asana, ClickUp and Monday connections must also be set up to create items from Superflow.
+Some agent and integration features are not available yet: a run cannot be cancelled once started, schedules run on a cron (not when a page changes) with the agents fixed when the schedule is saved, a pack cannot be the default for runs (runs that name no agents use Superflow's default agents), and connected tools are managed in the Superflow portal. Run prices are exact in scan pricing and an estimate in flat pricing; workspaces billed by model usage cannot be priced in advance.
 
 #### Playbooks
 
@@ -347,12 +342,7 @@ No tool hands out a payment link. Plans are picked and paid for in the Superflow
 
 #### API keys
 
-| Tool | What it does |
-|---|---|
-| `superflow_list_api_keys` | Your own keys and app sign-ins in this workspace. Never the tokens. |
-| `superflow_revoke_api_key` | Revoke a key or sign-in. Needs `confirm: true`. |
-
-New keys are created in the Superflow portal under Settings > Integrations > API keys, never with a tool, so a token never lands in a conversation.
+No tool lists, creates or revokes API keys or app sign-ins: that is done in the Superflow portal under Settings > Integrations > API keys, so no key data lands in a conversation. `superflow_get_me` shows the scopes of the key in use, never the key itself.
 
 #### Analytics
 
@@ -393,9 +383,9 @@ The server also ships eleven prompts (`triage`, `fix`, `push_my_review`, `onboar
 15. How many member seats do we have left, and which agent used the most AI credits this month?
 16. Merge the tag "Copy text" into "copy", then add an "In review" status on Acme.
 17. Estimate a full run of the Pre-Launch pack on Acme, then run it.
-18. What did the agents find in the last run on Acme? Group it by severity and push the critical ones to Jira.
+18. What did the agents find in the last run on Acme? Group it by severity.
 19. Run the Pre-Launch pack on Acme every Monday at 9am Berlin time.
-20. Post the open critical comments on Acme to our #design-feedback Slack channel.
+20. Which open critical comments on Acme are already linked to a tracker item?
 
 More in [`examples/prompts.md`](examples/prompts.md).
 
@@ -407,7 +397,7 @@ More in [`examples/prompts.md`](examples/prompts.md).
 - No tool hands out a payment link or charges anything. Plans are picked and paid for in the Superflow portal (Settings > Billing).
 - A review link makes a project visible to anyone who has the link.
 - Agent runs spend AI credits. The assistant prices the run with `superflow_estimate_run`, shows you the credits and asks; `superflow_run_agents` starts nothing without `confirm: true`. When the balance is too low it tells you how to add credits and does not retry.
-- Pushing a comment creates a real issue or task in your Jira, Asana, ClickUp or Monday, and a Slack post is seen by everyone in the channel. The assistant asks first, and a Slack post needs `confirm: true`.
+- No tool pushes a comment to a tracker, posts to Slack, or returns connection, OAuth, API key or webhook data. Those stay in the Superflow portal.
 - Marking a check fixed resolves every one of its open findings and spends 1 credit on the rescan, excluding a check hides it for the whole site, and rejecting an agent finding cannot be undone. All three need `confirm: true`; without it the tool only reads and shows what would happen. Resolving an imported finding (from `superflow_import_findings`) never spends a credit: Superflow cannot rerun an outside agent, so it is only resolved.
 - A schedule runs agents, and spends credits, on every run. Creating one, or changing what or when it runs, needs `confirm: true`; without it the tool prices one run and shows it. Pausing needs no confirm.
 - Bulk updates are a dry run by default: it says how many comments would change and how many already match. A real run needs `dry_run: false` and `confirm: true`. The tool descriptions tell the assistant to ask you first.
@@ -438,7 +428,7 @@ The earlier address, `https://mcp.usesuperflow.ai/mcp`, keeps working. A connect
 
 ### Hosted tools
 
-These are the hosted server's first 18 tools. They are being replaced by the package tool set, the 96 tools under [Tools](#tools), on the hosted server and so through the local package too. Until a workspace has the package tool set, the local package forwards these 18.
+These are the hosted server's first 18 tools. They are being replaced by the package tool set, the 89 tools under [Tools](#tools), on the hosted server and so through the local package too. Until a workspace has the package tool set, the local package forwards these 18.
 
 | Area | Tool | Scope | What it does |
 |---|---|---|---|
@@ -479,8 +469,8 @@ Invites are sent from the Superflow portal (Settings > Users), not from a tool.
 | `users:invite` | Post a comment as an existing project guest. With the REST API also: send workspace and project invitations (no MCP tool does). |
 | `users:write` | Remove members and guests (REST API only: no MCP tool does; members and guests are removed in the Superflow portal). |
 | `workspace:write` | Rename the workspace and change your own notification settings (local package and REST API). |
-| `integrations:read` | Read connected tools (local package and REST API). |
-| `integrations:write` | Get connect links, push comments to a tracker and post to Slack (local package and REST API). |
+| `integrations:read` | Read connected tools (REST API only: no MCP tool does). |
+| `integrations:write` | Get connect links, push comments to a tracker and post to Slack (REST API only: no MCP tool does). |
 | `ingest` | Push your own review's findings in as agent comments; creates or merges, never deletes (local package and REST API). |
 
 ## Migrating from BugHerd

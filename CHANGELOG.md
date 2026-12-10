@@ -87,6 +87,17 @@ The npm package is published from CI, under the `@usesuperflow` scope.
   `superflow_get_billing` stays as it was. The REST routes stay. `superflow_list_guests`, the
   server instructions and the `onboard_agency` playbook (its payment step) now point to the
   portal, and the bridge drops and refuses the three like the first five.
+- Seven more tools (decision of 10 Dec 2026, same minor release): the MCP returns no connection,
+  OAuth, API key or webhook data. `superflow_list_integrations`, `superflow_get_integration`,
+  `superflow_connect_integration`, `superflow_list_api_keys` and `superflow_revoke_api_key` are
+  gone, and so are `superflow_post_to_slack` and `superflow_push_comment`, which cannot find a
+  connection without the list (89 tools, was 96; read-only mode keeps 41, was 45). Connected
+  tools, Slack posts, tracker pushes and API keys are handled in the Superflow portal (Settings >
+  Integrations). The REST routes stay. The bridge drops and refuses the seven too.
+- `superflow_get_site_monitoring`, `superflow_set_site_mode` and `superflow_set_site_timezone` no
+  longer describe or return `webhook_report`, `slack_report`, `deploy_link` or `check_hook`, and
+  `superflow_get_me` no longer returns the calling credential (`key`). The `prelaunch_run`
+  prompt and the `fix` playbook no longer push to a tracker or post to Slack.
 
 ### Fixed
 - A list page cut down to fit the 30,000 character answer cap kept the API's `next_cursor`,

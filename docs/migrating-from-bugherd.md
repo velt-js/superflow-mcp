@@ -19,7 +19,7 @@ call).
 | task comment | reply | Replies support @mentions of members and guests. |
 | attachment | attachment | Added by URL. Superflow downloads and stores the file. |
 | local_task_id | comment id or link | Superflow comments have no per-project number: use the comment's id (`cmt_...`) or its link. |
-| external_id | external link | Push a comment to Jira, Asana, ClickUp or Monday with `superflow_push_comment`. The new issue's link is saved on the comment (`external_links`), and `has_external_link` finds linked comments. |
+| external_id | external link | Pushing a comment to Jira, Asana, ClickUp or Monday is done in the Superflow portal; the issue's link is saved on the comment (`external_links`), and `has_external_link` finds linked comments. |
 | admin / member | member | Superflow members are workspace owners or admins of every project. There are no per-project member roles. |
 
 You can name things the way people do: a project by name or domain, a person by name
@@ -64,9 +64,9 @@ planned are not in this release.
 | Install code for a project | `superflow_get_install_snippet`, `superflow_verify_install` | available |
 | `DELETE /projects/{id}/tasks/{id}/attachments/{id}.json` | removing an attachment (not offered by the API yet) | planned |
 | BugHerd webhooks (`/webhooks.json`) | not in this release; planned on Superflow's platform webhooks | planned |
-| `external_id` on tasks | `superflow_push_comment` (creates the Jira issue, Asana, ClickUp or Monday task in the `project_key` you give and stores its link on the comment; one item per tool per comment) | available |
-| Sending a task to Jira or another tracker (BugHerd integrations) | `superflow_push_comment`; connect the tool with `superflow_connect_integration` | available |
-| Slack notifications | `superflow_post_to_slack` (with `confirm: true`) | available |
+| `external_id` on tasks | No tool: push comments to a tracker in the Superflow portal; `has_external_link` finds linked comments | portal only |
+| Sending a task to Jira or another tracker (BugHerd integrations) | No tool: connect the tool and push from the Superflow portal (Settings > Integrations) | portal only |
+| Slack notifications | No tool: Slack is connected and posted to from the Superflow portal | portal only |
 
 ## Filters you used in BugHerd
 
