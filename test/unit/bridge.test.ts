@@ -141,12 +141,15 @@ describe("bridge forwarding", () => {
 });
 
 describe("bridge removed tools", () => {
-  it("knows the five tools removed for security", () => {
+  it("knows the eight tools removed for security", () => {
     expect([...REMOVED_TOOL_NAMES].sort()).toEqual([
       "superflow_create_api_key",
       "superflow_create_review_link",
+      "superflow_get_payment_link",
       "superflow_invite_guest",
       "superflow_invite_member",
+      "superflow_remove_guest",
+      "superflow_remove_member",
       "superflow_set_site_webhook",
     ]);
     for (const name of REMOVED_TOOL_NAMES) expect(isRemovedTool(name), name).toBe(true);
@@ -163,6 +166,7 @@ describe("bridge removed tools", () => {
       expect(names, `readOnly ${readOnly}`).toContain("superflow_list_projects");
       expect(names, `readOnly ${readOnly}`).not.toContain("superflow_invite_member");
       expect(names, `readOnly ${readOnly}`).not.toContain("superflow_create_api_key");
+      expect(names, `readOnly ${readOnly}`).not.toContain("superflow_get_payment_link");
     }
   });
 
@@ -179,6 +183,11 @@ describe("bridge removed tools", () => {
     }
     const invite = (await client.callTool({ name: "superflow_invite_member", arguments: { email: "dana@acme.com" } })) as CallToolResult;
     expect(errorOf(invite).hint).toContain("Settings > Users");
+    const remove = (await client.callTool({ name: "superflow_remove_member", arguments: { member: "jen@agency.com", confirm: true } })) as CallToolResult;
+    expect(errorOf(remove).hint).toContain("Settings > Users");
+    const pay = (await client.callTool({ name: "superflow_get_payment_link", arguments: {} })) as CallToolResult;
+    expect(errorOf(pay).hint).toContain("Settings > Billing");
+    expect(errorOf(pay).hint).toContain("superflow_get_billing");
     expect(hosted.count("tools/call")).toBe(0);
     // Other tools still go through.
     await client.callTool({ name: "superflow_list_projects", arguments: {} });
