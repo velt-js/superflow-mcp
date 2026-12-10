@@ -63,9 +63,12 @@ describe("playbooks (skills/*/SKILL.md)", () => {
     expect(triage).toContain("`dry_run: false`");
   });
 
-  it("onboard_agency stops for payment only at the link, and turns care on only after its stop", () => {
+  it("onboard_agency stops for payment only to send the user to the portal, and turns care on only after its stop", () => {
     const onboard = PLAYBOOKS.find((playbook) => playbook.name === "onboard_agency")!.body.replace(/\s+/g, " ");
-    expect(onboard.indexOf("superflow_get_payment_link")).toBeLessThan(onboard.indexOf("superflow_set_site_mode"));
+    // No tool hands out a payment link: plans are picked in the portal, before care is turned on.
+    expect(onboard).not.toContain("superflow_get_payment_link");
+    expect(onboard.indexOf("Settings > Billing")).toBeGreaterThan(0);
+    expect(onboard.indexOf("Settings > Billing")).toBeLessThan(onboard.indexOf("superflow_set_site_mode"));
     expect(onboard).toContain("Never ask for card details.");
     expect(onboard).toContain("Do not send them to buy a second plan.");
     const careStop = onboard.indexOf("**Stop:** explain care");

@@ -171,7 +171,6 @@ const SLOW_OPERATIONS: ReadonlySet<OperationId> = new Set([
   "deleteProject",
   "verifyInstall",
   "removePage",
-  "removeMember",
   "deleteStatus",
   // A tag list scans the workspace's comments.
   "listTags",

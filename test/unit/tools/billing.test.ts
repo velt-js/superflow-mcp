@@ -33,31 +33,13 @@ describe("superflow_get_billing", () => {
   standardErrorCases({ tool: "superflow_get_billing", args: {}, method: "get", path: "/billing", success: ok(BASE) });
 });
 
-describe("superflow_get_payment_link", () => {
-  it("points a workspace with no subscription at the plan page", async () => {
-    on("get", "/billing", ok({ ...BASE, subscription: null, next_step: "subscribe" }));
-    const h = await connect();
-    expect(summaryOf(await h.call("superflow_get_payment_link", {}))).toBe(
-      "Open https://app.example.test/settings/billing to pick a plan and pay. Superflow does not charge anything from here.",
-    );
-  });
-
-  it("never offers a second subscription to a workspace that pays", async () => {
-    on("get", "/billing", ok(BASE));
-    const h = await connect();
-    expect(summaryOf(await h.call("superflow_get_payment_link", {}))).toContain("Do not start a new one.");
-  });
-
-  it("does not assume there is no subscription when the check failed", async () => {
-    on("get", "/billing", ok({ ...BASE, subscription: null, subscription_checked: false, next_step: "manage" }));
-    const h = await connect();
-    expect(summaryOf(await h.call("superflow_get_payment_link", {}))).toContain("do not assume there is none");
-  });
-
-  it("stays available in read-only mode", async () => {
+describe("billing in read-only mode", () => {
+  it("keeps superflow_get_billing, and no tool hands out a payment link", async () => {
     const h = await connect({ readOnly: true });
     const { tools } = await h.client.listTools();
-    expect(tools.map((tool) => tool.name)).toEqual(expect.arrayContaining(["superflow_get_billing", "superflow_get_payment_link"]));
+    const names = tools.map((tool) => tool.name);
+    expect(names).toContain("superflow_get_billing");
+    expect(names).not.toContain("superflow_get_payment_link");
   });
 });
 

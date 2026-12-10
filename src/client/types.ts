@@ -390,27 +390,6 @@ export interface RemovePageResponse {
   comments_deleted: number;
 }
 
-/** The 409 needs_confirmation preview of DELETE /members/{member}. */
-export interface RemoveMemberPreview {
-  member: Member;
-  open_assigned_count: number;
-  /** Only when the count's scan stopped early. */
-  scan?: Scan;
-}
-
-export interface RemoveMemberResponse {
-  removed: true;
-  id: string;
-  reassigned: number;
-  still_assigned: number;
-}
-
-export interface RemoveGuestResponse {
-  removed: true;
-  id: string;
-  project: string;
-}
-
 /** Every status response carries the workspace's custom statuses switch and a hint (null when on). */
 export interface CustomStatusFlag {
   custom_statuses_enabled: boolean;

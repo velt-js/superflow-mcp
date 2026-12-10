@@ -38,12 +38,6 @@ export const CONFIRM_DELETE_PROJECT_MESSAGE =
 export const CONFIRM_REMOVE_PAGE_MESSAGE =
   "Nothing was removed. Show the user the page and how many comments it has, and ask whether to remove it. Removing a page also deletes its comments (at most 200) for good: they cannot be restored. To keep them, resolve them with superflow_bulk_update_comments instead. If the user says yes, call superflow_remove_page again with confirm: true.";
 
-export const CONFIRM_REMOVE_MEMBER_MESSAGE =
-  "Nothing was removed. Show the user the member and how many open comments are assigned to them, and ask whether to remove them from the workspace. Pass reassign_to (another member) to move those comments; otherwise they stay assigned to the removed person. If the user says yes, call superflow_remove_member again with confirm: true.";
-
-export const CONFIRM_REMOVE_GUEST_MESSAGE =
-  "Nothing was removed. Show the user the guest and ask whether to remove them from this project. They keep any other projects they were invited to. If the user says yes, call superflow_remove_guest again with confirm: true.";
-
 export const CONFIRM_DELETE_STATUS_MESSAGE =
   "Nothing was deleted. Show the user the status, where its comments will move, and how many comments that is, and ask whether to delete it. If the user says yes, call superflow_delete_status again with the same move_comments_to and confirm: true.";
 
