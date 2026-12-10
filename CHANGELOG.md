@@ -49,6 +49,14 @@ The npm package is published from CI, under the `@usesuperflow` scope.
 
 ### Removed
 - The tag-based release workflow (`release.yml`). Releases are no longer `v*` tags.
+- Five tools, for security (minor release, 0.2.0): `superflow_invite_member`,
+  `superflow_invite_guest`, `superflow_create_api_key`, `superflow_create_review_link` and
+  `superflow_set_site_webhook` (99 tools, was 104; read-only mode keeps its 46). They grant
+  access, put a credential in the conversation, or send a site's data to an outside address.
+  Do them in the Superflow portal instead: invites under Settings > Users, keys under
+  Settings > Integrations > API keys, review links in the project's share settings, the
+  webhook in the site's Site Care settings. The REST routes stay. Descriptions, the server
+  instructions, the `onboard_client` prompt and the `onboard_agency` playbook now point there.
 
 ### Fixed
 - A list page cut down to fit the 30,000 character answer cap kept the API's `next_cursor`,

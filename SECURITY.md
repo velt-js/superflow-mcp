@@ -92,8 +92,6 @@ client with a valid key will not hit these limits in normal use.
 | `run_agents` | Starts agent runs, which use AI credits |
 | `verify_installation` | Loads the project's site once, and marks it installed on a positive result |
 | `update_project_status` | Changes a project's status |
-| `invite_team_member`, `invite_guest` | **Send real email** to the people named |
 
-The invite tools are the only ones whose effect leaves Superflow. Both cap at 10
-recipients per call. If that matters for your setup, mint a key without
-`users:invite`.
+No hosted tool invites people, creates an API key, makes a review link or sets a
+site's webhook: those are done in the Superflow portal.
