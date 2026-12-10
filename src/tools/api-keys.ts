@@ -11,6 +11,11 @@ import { READ_HINTS, defineTool, hints } from "./define.ts";
 import { asData } from "./helpers.ts";
 import { confirmSchema } from "./schemas.ts";
 
+function describeKey(key: ApiKey): string {
+  const name = key.kind === "oauth" ? `${key.client_name ?? "an app"} sign-in` : `"${key.label}"`;
+  return `${key.id} ${name}${key.current ? " (this key)" : ""}${key.expires_at ? `, expires ${key.expires_at.slice(0, 10)}` : ""}`;
+}
+
 export const listApiKeys = defineTool({
   name: "superflow_list_api_keys",
   title: "List API keys",
