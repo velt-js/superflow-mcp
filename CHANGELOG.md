@@ -7,6 +7,11 @@ There are two release lines: the `@usesuperflow/mcp` npm package (local stdio se
 versions 0.x; named `superflow-mcp` in the entries before it was published) and the hosted
 server at `https://api.usesuperflow.ai/mcp` (versions 1.x).
 
+CI publishes a patch on every push, so [Unreleased] covers the npm releases from 0.1.0 on.
+The next minor release, 0.2.0, is the first to remove tools. The sections headed
+"Milestone 0.1" to "Milestone 0.4" further down are development stages of the package before
+it was first published; their numbers are not npm versions.
+
 ## [Unreleased]
 
 The npm package is published from CI, under the `@usesuperflow` scope.
@@ -33,9 +38,8 @@ The npm package is published from CI, under the `@usesuperflow` scope.
   last one (care sites only, one at a time: `run_active` with `active_run_id` while one is
   going; 10 an hour per site, shared with `superflow_run_agents`), `superflow_get_site_care_run`
   reads a run's result (each failing check with findings that say what, where and how to fix,
-  the same body as the detailed webhook), and `superflow_set_site_webhook` sets or removes the
-  webhook report (version 1 summary or version 2 detailed result; no signing secret).
-  `superflow_get_site_monitoring` also returns `webhook_report`, `slack_report`, `deploy_link`
+  the same body as the detailed webhook). The webhook report is set in the Superflow portal
+  (see Removed). `superflow_get_site_monitoring` also returns `webhook_report`, `slack_report`, `deploy_link`
   and `check_hook`. Errors keep `active_run_id`.
 - `@usesuperflow/mcp-staging`: the same package built for Superflow staging (private to the
   `usesuperflow` npm org). It points at staging by default and keeps its sign-in apart
@@ -49,16 +53,29 @@ The npm package is published from CI, under the `@usesuperflow` scope.
 
 ### Removed
 - The tag-based release workflow (`release.yml`). Releases are no longer `v*` tags.
-- Five tools, for security (minor release, 0.2.0): `superflow_invite_member`,
-  `superflow_invite_guest`, `superflow_create_api_key`, `superflow_create_review_link` and
-  `superflow_set_site_webhook` (99 tools, was 104; read-only mode keeps its 46). They grant
+- Five tools, for security (this makes the next release a minor one, 0.2.0):
+  `superflow_invite_member`, `superflow_invite_guest`, `superflow_create_api_key`,
+  `superflow_create_review_link` and `superflow_set_site_webhook` (99 tools, was 104;
+  read-only mode keeps its 46). `superflow_set_site_webhook` had shipped in 0.1.2. They grant
   access, put a credential in the conversation, or send a site's data to an outside address.
   Do them in the Superflow portal instead: invites under Settings > Users, keys under
   Settings > Integrations > API keys, review links in the project's share settings, the
   webhook in the site's Site Care settings. The REST routes stay. Descriptions, the server
   instructions, the `onboard_client` prompt and the `onboard_agency` playbook now point there.
 - The `guests` input of `superflow_create_project`, for the same reason: no tool invites
-  people, and the tool never sends `guests` to the API.
+  people, and the tool never sends `guests` to the API. Its `copy_settings_from` description
+  now says what is copied (the settings, guest mode included, and the project statuses) and
+  that no people are.
+- Guest mode in `superflow_update_project`: the `guest_comments` and `guest_sign_in`
+  settings are gone, so no tool opens a project to guests. The schema drops them if a client
+  sends them anyway, and the description sends the user to the project's settings in the
+  Superflow portal. `superflow_get_project` still reads them.
+- The bridge (`npx -y @usesuperflow/mcp`) also drops the five removed tools from the hosted
+  server's tools/list and refuses a call to one with a pointer to the portal, without sending
+  it (`REMOVED_TOOL_NAMES`). Bridge users get the tool changes themselves through the hosted
+  server: it runs a vendored copy of this package, so they arrive when the backend re-vendors
+  this build and deploys, not with the npm release. The bridge filter is defense in depth for a
+  hosted deploy that still lists one of them.
 
 ### Fixed
 - A list page cut down to fit the 30,000 character answer cap kept the API's `next_cursor`,
@@ -67,7 +84,7 @@ The npm package is published from CI, under the `@usesuperflow` scope.
   row 100). A trimmed page now has `next_cursor: null`, the summary no longer offers that
   cursor, and it says to call again with the same arguments and cursor and the smaller limit.
 
-## [0.4.0] - Unreleased
+## Milestone 0.4 (development, before the first npm release)
 
 The MCP spec addendum (v2.1): agent findings by kind, playbooks the server serves,
 pushing your own agent's findings in, signing in without a key, and the checks of the
@@ -347,7 +364,7 @@ when their engines ship.
   package's own message, and a sign-in is never told to create a key.
 - A sign-in refused for creating a key is no longer told to sign in again with more scopes.
 
-## [0.3.0] - Unreleased
+## Milestone 0.3 (development, before the first npm release)
 
 Agents, integrations and webhooks (Phase 3): run the AI review agents, send their
 findings where your team works, and connect Superflow to other systems.
@@ -416,7 +433,7 @@ findings where your team works, and connect Superflow to other systems.
 - Exact prices outside scan pricing: flat pricing is an estimate, and workspaces billed
   by model usage cannot be priced in advance.
 
-## [0.2.0] - Unreleased
+## Milestone 0.2 (development, before the first npm release)
 
 Admin tools (Phase 2): run the setup side of Superflow from the assistant.
 
@@ -460,7 +477,7 @@ Admin tools (Phase 2): run the setup side of Superflow from the assistant.
 - Clearing an assignee when removing a member: pass `reassign_to`, or the open
   comments stay assigned to the removed person.
 
-## [0.1.0] - Unreleased
+## Milestone 0.1 (development, before the first npm release)
 
 First release of the `superflow-mcp` npm package, a local stdio server:
 `npx -y superflow-mcp`.
