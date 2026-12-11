@@ -5,6 +5,8 @@ import {
   SESSION_SCOPE_HINT,
   SuperflowApiError,
   UNAUTHORIZED_MESSAGE,
+  hasUnsafePathSegments,
+  isUnsafePathParam,
   timeoutFor,
   toApiError,
 } from "../../src/client/api.ts";
@@ -110,6 +112,41 @@ describe("ApiClient URL building", () => {
 
   it("refuses to build a URL with a missing path parameter", () => {
     expect(() => api.buildUrl("getComment", {})).toThrow(/Missing comment/);
+  });
+
+  it("rejects dot segments, backslashes, null bytes and encoded traversal in path parameters before fetch (R-04)", async () => {
+    const unsafe = [
+      ".",
+      "..",
+      " .. ",
+      "%2e",
+      "%2e%2e",
+      "%2E%2E",
+      ".%2e",
+      "%252e%252e",
+      "a/../b",
+      "a/./b",
+      "https://acme.com/../admin",
+      "a%2f..%2fb",
+      "prj\\admin",
+      "%5c",
+      "%255c",
+      "cmt_1\0bad",
+      "%00",
+      "bad%ZZ",
+    ];
+    const scripted = scriptedFetch(() => new Response("{}", { status: 200 }));
+    const guarded = client({ fetch: scripted.fetch }).api;
+    for (const value of unsafe) {
+      expect(isUnsafePathParam(value), value).toBe(true);
+      expect(() => guarded.buildUrl("removePage", { path: { project: "prj_1", page: value } }), value).toThrow(SuperflowApiError);
+      const err = await rejection(guarded.call("removePage", { path: { project: "prj_1", page: value } }));
+      expect(err.code, value).toBe("invalid");
+    }
+    expect(scripted.calls).toHaveLength(0);
+    expect(hasUnsafePathSegments("/v1/projects/prj_1/pages/..")).toBe(true);
+    expect(hasUnsafePathSegments("/v1/projects//pages")).toBe(true);
+    expect(hasUnsafePathSegments("/v1/projects/prj_1/pages/https%3A%2F%2Facme.com%2Fpricing")).toBe(false);
   });
 });
 

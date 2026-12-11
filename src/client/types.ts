@@ -125,7 +125,7 @@ export interface CommentFull {
   } | null;
   /** Set when a person rejected this agent finding (it keeps its status but is not open), else null. */
   rejected?: Rejection | null;
-  external_links: ExternalLink[];
+  external_links?: ExternalLink[];
   attachments: Attachment[];
   replies?: Reply[];
   reply_count: number;
@@ -467,22 +467,6 @@ export interface ActivityEntry {
   via: "api" | "mcp";
 }
 
-export interface ReviewLink {
-  id: string;
-  project_id: string;
-  url: string;
-  created_at: string | null;
-  created_by: { id: string | null; email: string | null };
-  /** Only on create: who can see the project through the link. */
-  note?: string;
-}
-
-/** Idempotent: an already revoked link answers the same. */
-export interface RevokeReviewLinkResponse {
-  revoked: true;
-  id: string;
-}
-
 export interface Billing {
   plan: string | null;
   valid: boolean;
@@ -509,8 +493,8 @@ export interface Invoice {
   created_at: string | null;
   period_start: string | null;
   period_end: string | null;
-  hosted_invoice_url: string | null;
-  pdf_url: string | null;
+  hosted_invoice_url?: string | null;
+  pdf_url?: string | null;
 }
 
 export interface InvoiceList {

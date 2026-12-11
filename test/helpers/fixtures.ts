@@ -17,7 +17,6 @@ import type {
   Page,
   Project,
   Reply,
-  ReviewLink,
   Status,
   Tag,
 } from "../../src/client/types.ts";
@@ -159,7 +158,6 @@ export const fullComment: CommentFull = {
   rule_key: null,
   agent: null,
   rejected: null,
-  external_links: [],
   attachments: [{ id: "att_8f3k2.123456.1", name: "fix.png", url: "https://files.example.com/fix.png", size: 20311 }],
   replies: [reply],
   reply_count: 1,
@@ -250,14 +248,6 @@ export const activityEntry: ActivityEntry = {
   action: "updateComment",
   entity: { type: "comment", ids: ["cmt_8f3k2"] },
   via: "mcp",
-};
-
-export const reviewLink: ReviewLink = {
-  id: "lnk_8a7b6c",
-  project_id: "prj_1a2b",
-  url: "https://acme.com/?sfShare=8a7b6c",
-  created_at: "2026-10-01T12:00:00Z",
-  created_by: { id: "usr_7", email: "reviewer@velt.dev" },
 };
 
 export const notificationSettings: NotificationSettings = {

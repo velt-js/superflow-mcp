@@ -9,7 +9,7 @@ import type { AddressInfo } from "node:net";
 import { NPX_COMMAND } from "../target.ts";
 import { AuthError, DEFAULT_AUTH_URL, discover, exchangeCode, registerClient, type AuthServerMetadata } from "./oauth.ts";
 import { challengeFor, createState, createVerifier } from "./pkce.ts";
-import { DEFAULT_LOGIN_SCOPES, OPT_IN_SCOPES } from "./scopes.ts";
+import { DEFAULT_LOGIN_SCOPES, OAUTH_DISALLOWED_SCOPES, OPT_IN_SCOPES, normalizeScopes } from "./scopes.ts";
 import { fileStore, defaultCredentialsFile, type CredentialStore, type StoredSession } from "./store.ts";
 
 export const LOGIN_TIMEOUT_MS = 5 * 60_000;
@@ -141,6 +141,20 @@ export interface LoginOptions {
 
 /** Runs the whole sign-in and saves it. Resolves with the session and where it was saved. */
 export async function login(options: LoginOptions): Promise<{ session: StoredSession; savedTo: string; warning?: string }> {
+  let scope = DEFAULT_LOGIN_SCOPES.join(" ");
+  if (options.scope !== undefined && options.scope.trim() !== "") {
+    const normalized = normalizeScopes(options.scope);
+    if (normalized.disallowed.length > 0) {
+      throw new AuthError(
+        `OAuth sign-in does not allow ${normalized.disallowed.join(", ")} (REST API keys only). Run ${NPX_COMMAND} login --help to see the allowed scopes.`,
+        "invalid_scope",
+      );
+    }
+    if (!normalized.scope) {
+      throw new AuthError(`No valid scopes requested. Run ${NPX_COMMAND} login --help to see them.`, "invalid_scope");
+    }
+    scope = normalized.scope;
+  }
   const fetchOption = options.fetch ? { fetch: options.fetch } : {};
   const metadata = await discover({ authUrl: options.authUrl, ...fetchOption });
   const verifier = createVerifier();
@@ -148,7 +162,6 @@ export async function login(options: LoginOptions): Promise<{ session: StoredSes
   const callback = await startCallbackServer({ state, timeoutMs: options.timeoutMs ?? LOGIN_TIMEOUT_MS });
   try {
     const clientId = await registerClient({ metadata, redirectUri: callback.redirectUri, ...fetchOption });
-    const scope = options.scope?.trim() || DEFAULT_LOGIN_SCOPES.join(" ");
     const url = buildAuthorizeUrl({ metadata, clientId, redirectUri: callback.redirectUri, challenge: challengeFor(verifier), state, scope });
     options.print("Opening Superflow in your browser to sign in with your Superflow account. New to Superflow? Create your account in the Superflow portal first, then run login again.");
     options.print(`Asking for: ${scope}. Untick any on the consent screen, or choose them with --scope.`);
@@ -194,9 +207,10 @@ New to Superflow? Create your account in the Superflow portal first.
               run login again to change them.
               Default: ${DEFAULT_LOGIN_SCOPES.join(" ")}
               Not in the default (ask for them by name): ${OPT_IN_SCOPES.join(" ")}
+              Not available with browser sign-in (API keys only): ${OAUTH_DISALLOWED_SCOPES.join(" ")}
   --auth-url  The sign-in server. Default SUPERFLOW_AUTH_URL, else ${DEFAULT_AUTH_URL}
   --api-url   The API the sign-in is for. Default SUPERFLOW_API_BASE_URL, else the Superflow API.
 
-Example: ${NPX_COMMAND} login --scope "${[...DEFAULT_LOGIN_SCOPES, "users:invite"].join(" ")}"
+Example: ${NPX_COMMAND} login --scope "${[...DEFAULT_LOGIN_SCOPES, "workspace:write"].join(" ")}"
 `;
 }

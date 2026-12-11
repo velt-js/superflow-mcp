@@ -70,12 +70,17 @@ describe(TOOL, () => {
     expect(recorded).toHaveLength(4);
   });
 
-  it("says the comment is public and that Superflow has three priorities", async () => {
+  it("says the comment is public and that Superflow has three priorities, and omits attachments and on_behalf_of (R-08)", async () => {
     const h = await connect();
     const { tools } = await h.client.listTools();
-    const description = tools.find((t) => t.name === TOOL)?.description ?? "";
+    const tool = tools.find((t) => t.name === TOOL);
+    const description = tool?.description ?? "";
     expect(description).toContain("public");
     expect(description).toContain("Superflow has three priorities");
+    expect(description).not.toContain("attachments");
+    const props = Object.keys((tool?.inputSchema.properties ?? {}) as Record<string, unknown>);
+    expect(props).not.toContain("attachments");
+    expect(props).not.toContain("on_behalf_of");
   });
 
   it("waits and retries when the same idempotency key is still running (429, Retry-After: 2)", async () => {

@@ -5,6 +5,7 @@ import type { Config } from "./config.ts";
 import { errorResult } from "./lib/format.ts";
 import type { Logger } from "./lib/logger.ts";
 import { silentLogger } from "./lib/logger.ts";
+import { UNFENCED_STATIC_TOOLS, fenceUntrustedToolResult } from "./lib/untrusted.ts";
 import { PLAYBOOKS } from "./playbooks/generated.ts";
 import { registerPrompts } from "./prompts/index.ts";
 import { registerResources } from "./resources/index.ts";
@@ -26,6 +27,12 @@ export interface CreateServerOptions {
   renamedTools?: Record<string, string>;
   /** Called after every tool call, for the host's own telemetry. Never throws into the call. */
   onToolCall?: (event: { tool: string; ok: boolean; durationMs: number }) => void;
+  /**
+   * Wrap non-static tool results and resource reads with `<untrusted_content>` fencing (R-12).
+   * Defaults to `true` on `stdio` and `false` on `hosted` (where the hosted server applies its
+   * own outer fencing layer).
+   */
+  fenceUntrusted?: boolean;
 }
 
 /**
@@ -38,8 +45,8 @@ function instructions(readOnly: boolean, surface: "stdio" | "hosted", registered
     "Superflow holds website feedback: comments pinned on live pages by your team (members), clients and reviewers (guests), and AI review agents.",
     "Find comments with superflow_list_comments. For counts and breakdowns use superflow_comment_stats, it is cheaper.",
     "Projects, people, statuses and tags can be given by name, URL, email or id. A comment is given by its id (cmt_...) or its link.",
-    "Admin tools manage projects, pages, members, guests, statuses, tags, review links, the workspace and your own notification settings.",
-    "Some jobs are done only in the Superflow portal, never with a tool: inviting or removing members or guests (Settings > Users), picking a plan or paying (Settings > Billing; superflow_get_billing shows the current plan), seeing or connecting tools like Slack or Jira, posting to Slack and pushing a comment to a tracker (Settings > Integrations), creating, seeing or revoking an API key (Settings > Integrations > API keys), making a review link (the project's share settings), turning on guest mode so guests can comment (the project's settings) and seeing or setting where a site's Site Care results are reported or what starts a check (the site's Site Care settings). Send the user there.",
+    "Admin tools manage projects, pages, members, guests, statuses, tags, the workspace and your own notification settings.",
+    "Some jobs are done only in the Superflow portal, never with a tool: inviting or removing members or guests (Settings > Users), picking a plan, paying or downloading invoices (Settings > Billing; superflow_get_billing shows the current plan), seeing or connecting tools like Slack or Jira, posting to Slack and pushing a comment to a tracker (Settings > Integrations), creating, seeing or revoking an API key (Settings > Integrations > API keys), making, seeing or revoking a review link (the project's share settings), turning on guest mode so guests can comment (the project's settings), attaching files to comments or replies by URL (the Superflow portal or toolbar), and seeing or setting where a site's Site Care results are reported or what starts a check (the site's Site Care settings). Send the user there.",
     has("superflow_run_agents")
       ? "AI review agents check sites and leave findings as comments. Price a run with superflow_estimate_run before superflow_run_agents, follow it with superflow_get_run (at most every 20 seconds) and read the results with superflow_list_findings."
       : "AI review agents check sites and leave findings as comments. superflow_estimate_run prices a run, superflow_get_run follows one (at most every 20 seconds) and superflow_list_findings reads the results.",
@@ -65,52 +72,66 @@ function instructions(readOnly: boolean, surface: "stdio" | "hosted", registered
  * { error: { code, message, hint, candidates } }. If a future SDK renames this hook,
  * the SDK default stays in place (test/unit/server.test.ts would catch it).
  */
-function useContractErrors(server: McpServer, readOnly: boolean, surface: "stdio" | "hosted" = "stdio", renamedTools: Record<string, string> = {}): void {
+function useContractErrors(
+  server: McpServer,
+  readOnly: boolean,
+  surface: "stdio" | "hosted" = "stdio",
+  renamedTools: Record<string, string> = {},
+  fence = false,
+): void {
   const target = server as unknown as { createToolError?: (message: string) => CallToolResult };
   if (typeof target.createToolError !== "function") return;
+  const finish = (result: CallToolResult) => (fence ? fenceUntrustedToolResult(result) : result);
   target.createToolError = (raw: string) => {
     const message = raw.replace(/^MCP error -?\d+:\s*/, "");
     const missing = /^Tool (\S+) not found/.exec(message)?.[1];
     if (missing && renamedTools[missing]) {
-      return errorResult({
-        code: "invalid",
-        message: `${missing} was renamed to ${renamedTools[missing]}.`,
-        hint: `Call ${renamedTools[missing]} instead. Its arguments may differ: read its input schema in tools/list.`,
-        candidates: [],
-      });
+      return finish(
+        errorResult({
+          code: "invalid",
+          message: `${missing} was renamed to ${renamedTools[missing]}.`,
+          hint: `Call ${renamedTools[missing]} instead. Its arguments may differ: read its input schema in tools/list.`,
+          candidates: [],
+        }),
+      );
     }
     if (missing && readOnly && WRITE_TOOL_NAMES.includes(missing)) {
-      return errorResult({
-        code: "forbidden",
-        message:
-          surface === "hosted"
-            ? `${missing} changes data, and this connection was allowed to read only.`
-            : `${missing} changes data, and this server is read-only (SUPERFLOW_READ_ONLY=true).`,
-        hint:
-          surface === "hosted"
-            ? "Tell the user the change cannot be made with this connection. They can reconnect Superflow and allow the write permissions, or make the change in Superflow."
-            : "Tell the user the change cannot be made from here. They can make it in Superflow, or turn off read-only mode.",
-        candidates: [],
-      });
+      return finish(
+        errorResult({
+          code: "forbidden",
+          message:
+            surface === "hosted"
+              ? `${missing} changes data, and this connection was allowed to read only.`
+              : `${missing} changes data, and this server is read-only (SUPERFLOW_READ_ONLY=true).`,
+          hint:
+            surface === "hosted"
+              ? "Tell the user the change cannot be made with this connection. They can reconnect Superflow and allow the write permissions, or make the change in Superflow."
+              : "Tell the user the change cannot be made from here. They can make it in Superflow, or turn off read-only mode.",
+          candidates: [],
+        }),
+      );
     }
-    return errorResult({
-      code: "invalid",
-      message,
-      hint: missing ? "Call tools/list to see the available tools." : "Check the arguments against the tool's input schema and call again.",
-      candidates: [],
-    });
+    return finish(
+      errorResult({
+        code: "invalid",
+        message,
+        hint: missing ? "Call tools/list to see the available tools." : "Check the arguments against the tool's input schema and call again.",
+        candidates: [],
+      }),
+    );
   };
 }
 
 /** Builds the MCP server with tools, resources and prompts. Does not connect a transport. */
-export function createServer({ config, client, logger = silentLogger, surface = "stdio", renamedTools = {}, onToolCall }: CreateServerOptions): McpServer {
+export function createServer({ config, client, logger = silentLogger, surface = "stdio", renamedTools = {}, onToolCall, fenceUntrusted }: CreateServerOptions): McpServer {
+  const shouldFence = fenceUntrusted ?? surface !== "hosted";
   const registered = toolsFor({ readOnly: config.readOnly });
   const server = new McpServer(
     { name: PACKAGE_NAME, title: "Superflow", version: VERSION },
     { instructions: instructions(config.readOnly, surface, new Set(registered.map((tool) => tool.name))) },
   );
   const ctx: ToolContext = { api: client, config, logger };
-  useContractErrors(server, config.readOnly, surface, renamedTools);
+  useContractErrors(server, config.readOnly, surface, renamedTools, shouldFence);
   const report = (tool: string, ok: boolean, started: number) => {
     try {
       onToolCall?.({ tool, ok, durationMs: Date.now() - started });
@@ -120,6 +141,7 @@ export function createServer({ config, client, logger = silentLogger, surface = 
   };
 
   for (const tool of registered) {
+    const fenceThisTool = shouldFence && !UNFENCED_STATIC_TOOLS.has(tool.name);
     server.registerTool(
       tool.name,
       {
@@ -134,18 +156,19 @@ export function createServer({ config, client, logger = silentLogger, surface = 
           const result = await tool.run(args as never, ctx);
           logger.debug("tool", { tool: tool.name, ok: !result.isError, duration_ms: Date.now() - started });
           report(tool.name, !result.isError, started);
-          return result;
+          return fenceThisTool ? fenceUntrustedToolResult(result) : result;
         } catch (error) {
           logger.debug("tool", { tool: tool.name, ok: false, duration_ms: Date.now() - started });
           report(tool.name, false, started);
           // Never throw out of a tool handler: the model gets an isError result it can act on.
-          return errorResult(error);
+          const failure = errorResult(error);
+          return fenceThisTool ? fenceUntrustedToolResult(failure) : failure;
         }
       },
     );
   }
 
-  registerResources(server, ctx);
+  registerResources(server, ctx, { fenceUntrusted: shouldFence });
   registerPrompts(server, { readOnly: config.readOnly });
   return server;
 }

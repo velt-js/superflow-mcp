@@ -203,6 +203,12 @@ async function runLogin(args: string[]): Promise<void> {
   const apiBaseUrl = (readFlag(args, "--api-url") ?? process.env.SUPERFLOW_API_BASE_URL?.trim() ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
   const rawScope = readFlag(args, "--scope");
   const requested = rawScope === undefined ? undefined : normalizeScopes(rawScope);
+  if (requested?.disallowed.length) {
+    print(
+      `${PACKAGE_NAME}: OAuth sign-in does not allow ${requested.disallowed.join(", ")} (REST API keys only). Run ${NPX_COMMAND} login --help to see the allowed scopes.`,
+    );
+    process.exit(1);
+  }
   if (requested && !requested.scope) {
     print(`${PACKAGE_NAME}: --scope names no scopes. Run ${NPX_COMMAND} login --help to see them.`);
     process.exit(1);

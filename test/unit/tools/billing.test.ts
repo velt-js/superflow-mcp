@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { connect, ok, on, recorded, standardErrorCases, summaryOf, useMsw } from "../../helpers/harness.ts";
+import { connect, data, ok, on, recorded, standardErrorCases, summaryOf, textOf, useMsw } from "../../helpers/harness.ts";
 
 useMsw();
 
@@ -46,7 +46,7 @@ describe("billing in read-only mode", () => {
 describe("superflow_get_invoices", () => {
   const INVOICES = {
     items: [
-      { id: "in_2", number: "INV-0002", status: "open", currency: "usd", amount_due: 4900, amount_paid: 0, total: 4900, created_at: "2026-10-01T00:00:00Z", period_start: null, period_end: null, hosted_invoice_url: "https://invoice.stripe.com/in_2", pdf_url: null },
+      { id: "in_2", number: "INV-0002", status: "open", currency: "usd", amount_due: 4900, amount_paid: 0, total: 4900, created_at: "2026-10-01T00:00:00Z", period_start: null, period_end: null, hosted_invoice_url: "https://invoice.stripe.com/in_2", pdf_url: "https://pay.stripe.com/in_2.pdf" },
       { id: "in_1", number: "INV-0001", status: "paid", currency: "usd", amount_due: 4900, amount_paid: 4900, total: 4900, created_at: "2026-09-01T00:00:00Z", period_start: null, period_end: null, hosted_invoice_url: null, pdf_url: null },
     ],
     next_cursor: null,
@@ -54,12 +54,23 @@ describe("superflow_get_invoices", () => {
     manage_url: "https://app.example.test/settings/billing",
   };
 
-  it("lists the invoices newest first with what is owed", async () => {
+  it("lists the invoices newest first with what is owed and strips Stripe capability URLs (R-10)", async () => {
     on("get", "/billing/invoices", ok(INVOICES));
     const h = await connect();
-    expect(summaryOf(await h.call("superflow_get_invoices", {}))).toBe(
+    const result = await h.call("superflow_get_invoices", {});
+    expect(summaryOf(result)).toBe(
       "2 invoices, newest first. INV-0002 (2026-10-01): 49.00 USD, open, 49.00 USD due. INV-0001 (2026-09-01): 49.00 USD, paid.",
     );
+    const items = (data(result) as { items: Array<Record<string, unknown>> }).items;
+    expect(items).toHaveLength(2);
+    for (const item of items) {
+      expect(item).not.toHaveProperty("hosted_invoice_url");
+      expect(item).not.toHaveProperty("pdf_url");
+    }
+    expect(textOf(result)).not.toContain("invoice.stripe.com");
+    expect(textOf(result)).not.toContain("pay.stripe.com");
+    expect(textOf(result)).not.toContain("hosted_invoice_url");
+    expect(textOf(result)).not.toContain("pdf_url");
   });
 
   it("passes the limit and says when there are none", async () => {

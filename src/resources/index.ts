@@ -7,6 +7,7 @@ import { UriTemplate } from "@modelcontextprotocol/sdk/shared/uriTemplate.js";
 import type { Variables } from "@modelcontextprotocol/sdk/shared/uriTemplate.js";
 import { SuperflowApiError } from "../client/api.ts";
 import type { ListEnvelope, Page, Project } from "../client/types.ts";
+import { fenceUntrustedResourceResult } from "../lib/untrusted.ts";
 import { getComment, listComments } from "../tools/comments.ts";
 import type { ToolContext, ToolDefinition } from "../tools/define.ts";
 import { listProjects } from "../tools/lookups.ts";
@@ -35,8 +36,9 @@ function splitList(value: string | undefined): string[] | undefined {
   return parts.length > 0 ? parts : undefined;
 }
 
-function jsonContents(uri: URL, data: unknown): ReadResourceResult {
-  return { contents: [{ uri: uri.href, mimeType: JSON_MIME, text: JSON.stringify(data, null, 2) }] };
+function jsonContents(uri: URL, data: unknown, fence = false): ReadResourceResult {
+  const result: ReadResourceResult = { contents: [{ uri: uri.href, mimeType: JSON_MIME, text: JSON.stringify(data, null, 2) }] };
+  return fence ? fenceUntrustedResourceResult(result) : result;
 }
 
 /**
@@ -83,7 +85,8 @@ async function runTool<Shape extends z.ZodRawShape>(
   return data;
 }
 
-export function registerResources(server: McpServer, ctx: ToolContext): void {
+export function registerResources(server: McpServer, ctx: ToolContext, options: { fenceUntrusted?: boolean } = {}): void {
+  const fence = options.fenceUntrusted ?? false;
   server.registerResource(
     "projects",
     "superflow://projects",
@@ -92,7 +95,7 @@ export function registerResources(server: McpServer, ctx: ToolContext): void {
       description: "The projects this key can see (first page), same JSON as superflow_list_projects.",
       mimeType: JSON_MIME,
     },
-    async (uri) => jsonContents(uri, await runTool(listProjects, { include_archived: false, limit: 25 }, ctx)),
+    async (uri) => jsonContents(uri, await runTool(listProjects, { include_archived: false, limit: 25 }, ctx), fence),
   );
 
   server.registerResource(
@@ -103,7 +106,7 @@ export function registerResources(server: McpServer, ctx: ToolContext): void {
       description: "The workspace: plan, owner, seats, projects and AI credits. Same JSON as superflow_get_organization.",
       mimeType: JSON_MIME,
     },
-    async (uri) => jsonContents(uri, await runTool(getOrganization, {}, ctx)),
+    async (uri) => jsonContents(uri, await runTool(getOrganization, {}, ctx), fence),
   );
 
   server.registerResource(
@@ -124,7 +127,7 @@ export function registerResources(server: McpServer, ctx: ToolContext): void {
           query: { with_counts: true, limit: 25 },
         }),
       ]);
-      return jsonContents(uri, { project: detail, pages });
+      return jsonContents(uri, { project: detail, pages }, fence);
     },
   );
 
@@ -150,7 +153,7 @@ export function registerResources(server: McpServer, ctx: ToolContext): void {
         limit: 25,
         fields: "compact",
       };
-      return jsonContents(uri, await runTool(listComments, args, ctx));
+      return jsonContents(uri, await runTool(listComments, args, ctx), fence);
     },
   );
 
@@ -165,7 +168,7 @@ export function registerResources(server: McpServer, ctx: ToolContext): void {
     async (uri, variables) => {
       const comment = decode(variables.comment);
       if (!comment) throw new SuperflowApiError({ status: 400, code: "invalid", message: "The URI has no comment." });
-      return jsonContents(uri, await runTool(getComment, { comment, include_replies: true }, ctx));
+      return jsonContents(uri, await runTool(getComment, { comment, include_replies: true }, ctx), fence);
     },
   );
 
@@ -180,7 +183,7 @@ export function registerResources(server: McpServer, ctx: ToolContext): void {
     async (uri, variables) => {
       const run = decode(variables.run);
       if (!run) throw new SuperflowApiError({ status: 400, code: "invalid", message: "The URI has no run." });
-      return jsonContents(uri, await runTool(getRun, { run }, ctx));
+      return jsonContents(uri, await runTool(getRun, { run }, ctx), fence);
     },
   );
 }

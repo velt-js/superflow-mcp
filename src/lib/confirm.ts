@@ -59,9 +59,6 @@ export const CONFIRM_DELETE_TAG_MESSAGE = `Nothing was deleted. Show the user th
 
 export const CONFIRM_MERGE_TAGS_MESSAGE = `Nothing was merged. Show the user both tags and how many comments would change, and ask whether to merge them. Every comment with the first tag gets the second one instead, in every project, and the first tag is gone. ${TAG_REWRITE_UPDATED_NOTE} If the user says yes, call superflow_merge_tags again with confirm: true and no cursor, so the job starts at the first comment (a cursor with confirm merges only from that point on: use it only when the user wants just the rest). ${TAG_REWRITE_STEPS} Keep confirm: true on every call of the job.`;
 
-export const CONFIRM_REVOKE_REVIEW_LINK_MESSAGE =
-  "Nothing was revoked. Show the user the link and its project, and ask whether to revoke it. Anyone using the link loses access. If the user says yes, call superflow_revoke_review_link again with confirm: true.";
-
 // Phase 3 gated tools: deletes, starting a run (it spends AI credits) and a schedule.
 
 export const CONFIRM_DELETE_AGENT_MESSAGE =
