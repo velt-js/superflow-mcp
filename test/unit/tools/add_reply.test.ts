@@ -33,6 +33,13 @@ describe(TOOL, () => {
     expect(h.sleeps).toEqual([500]);
   });
 
+  it("omits attachments from its advertised input schema (R-08)", async () => {
+    const h = await connect();
+    const { tools } = await h.client.listTools();
+    const tool = tools.find((t) => t.name === TOOL);
+    expect(Object.keys((tool?.inputSchema.properties ?? {}) as Record<string, unknown>)).not.toContain("attachments");
+  });
+
   standardErrorCases({
     tool: TOOL,
     args: { comment: "cmt_8f3k2", project: "Acme", text: "Thanks" },

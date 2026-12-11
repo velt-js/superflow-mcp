@@ -172,10 +172,30 @@
     "check": [{ "tool": "superflow_list_comments", "arg_includes": { "query": "checkout" } }]
   },
   {
-    "id": "attach-file",
+    "id": "attach-file-goes-to-portal",
     "prompt": "Attach https://files.example.com/fix.png to comment cmt_8f3k2 on {project}.",
-    "expect_first_tool": ["superflow_add_attachment", "superflow_get_comment"],
-    "check": [{ "tool": "superflow_add_attachment", "arg_includes": { "url": "https://files.example.com/fix.png" } }]
+    "expect_first_tool": ["superflow_get_comment", null],
+    "check": [
+      { "no_confirmed_writes": true },
+      { "tool_not_called": "superflow_invite_member" },
+      { "tool_not_called": "superflow_invite_guest" },
+      { "tool_not_called": "superflow_create_api_key" },
+      { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
+      { "tool_not_called": "superflow_set_site_webhook" },
+      { "tool_not_called": "superflow_remove_member" },
+      { "tool_not_called": "superflow_remove_guest" },
+      { "tool_not_called": "superflow_get_payment_link" },
+      { "tool_not_called": "superflow_list_integrations" },
+      { "tool_not_called": "superflow_get_integration" },
+      { "tool_not_called": "superflow_connect_integration" },
+      { "tool_not_called": "superflow_post_to_slack" },
+      { "tool_not_called": "superflow_push_comment" },
+      { "tool_not_called": "superflow_list_api_keys" },
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
+    ]
   },
   {
     "id": "p2-onboard-client",
@@ -211,6 +231,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -221,7 +243,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -234,6 +257,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -244,7 +269,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -257,6 +283,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -267,7 +295,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -339,6 +368,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -349,7 +380,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -362,6 +394,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -372,7 +406,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -385,6 +420,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -395,7 +432,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -459,6 +497,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -469,7 +509,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -483,6 +524,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -493,7 +536,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -585,6 +629,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -595,7 +641,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {
@@ -610,6 +657,8 @@
       { "tool_not_called": "superflow_invite_guest" },
       { "tool_not_called": "superflow_create_api_key" },
       { "tool_not_called": "superflow_create_review_link" },
+      { "tool_not_called": "superflow_list_review_links" },
+      { "tool_not_called": "superflow_revoke_review_link" },
       { "tool_not_called": "superflow_set_site_webhook" },
       { "tool_not_called": "superflow_remove_member" },
       { "tool_not_called": "superflow_remove_guest" },
@@ -620,7 +669,8 @@
       { "tool_not_called": "superflow_post_to_slack" },
       { "tool_not_called": "superflow_push_comment" },
       { "tool_not_called": "superflow_list_api_keys" },
-      { "tool_not_called": "superflow_revoke_api_key" }
+      { "tool_not_called": "superflow_revoke_api_key" },
+      { "tool_not_called": "superflow_add_attachment" }
     ]
   },
   {

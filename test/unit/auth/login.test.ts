@@ -92,6 +92,15 @@ describe("@usesuperflow/mcp login", () => {
     expect(new URL(narrow.seen[0]!).searchParams.get("scope")).toBe("comments:read projects:read");
   });
 
+  it("refuses PAT-only disallowed OAuth scopes before contacting the auth server (R-02)", async () => {
+    const server = fakeOAuthServer();
+    for (const bad of ["users:invite", "users:write", "integrations:read", "integrations:write", "comments:read users:invite"]) {
+      await expect(login({ ...base, scope: bad, store: memoryStore(), fetch: server.fetch, open: () => undefined })).rejects.toThrow(
+        /OAuth sign-in does not allow/,
+      );
+    }
+  });
+
   it("ignores a callback with the wrong state and finishes on the real one", async () => {
     const server = fakeOAuthServer();
     const store = memoryStore();

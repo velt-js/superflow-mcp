@@ -61,6 +61,14 @@ describe(TOOL, () => {
     expect(summaryOf(result)).not.toContain("#");
   });
 
+  it("strips integration external_links from the comment response (R-13)", async () => {
+    on("get", "/comments/:comment", ok({ ...fullComment, external_links: [{ type: "jira", key: "WEB-1", url: "https://jira.example/WEB-1" }] }));
+    const h = await connect();
+    const result = await h.call(TOOL, { comment: "cmt_8f3k2" });
+    expect(data(result)).not.toHaveProperty("external_links");
+    expect(textOf(result)).not.toContain("jira.example");
+  });
+
   standardErrorCases({
     tool: TOOL,
     args: { comment: "cmt_nope" },

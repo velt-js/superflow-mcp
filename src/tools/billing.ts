@@ -52,12 +52,28 @@ function invoiceLine(invoice: Invoice): string {
   return `${invoice.number ?? invoice.id} (${when}): ${money(invoice.total, invoice.currency)}, ${invoice.status ?? "unknown"}${owed}.`;
 }
 
+/**
+ * Strips Stripe capability URLs (hosted_invoice_url, pdf_url) from invoice items (R-10).
+ * Paying and downloading invoices stays in the Superflow portal under Settings > Billing.
+ */
+export function withoutInvoiceLinks(list: InvoiceList): InvoiceList {
+  return {
+    ...list,
+    items: (list.items ?? []).map((item) => {
+      const rest: Record<string, unknown> = { ...item };
+      delete rest.hosted_invoice_url;
+      delete rest.pdf_url;
+      return rest as unknown as Invoice;
+    }),
+  };
+}
+
 export const getInvoices = defineTool({
   name: "superflow_get_invoices",
   title: "Invoices",
   description: [
-    "The workspace's invoices, newest first: number, date, total, whether it is paid, and the Stripe links to view, pay or download each one. Only the workspace owner can read them.",
-    "Use it for questions like \"send me last month's invoice\" or \"do we owe anything\". For the plan itself use superflow_get_billing. Never ask for card details: paying happens on the invoice page or in the portal.",
+    "The workspace's invoices, newest first: number, date, total and whether it is paid. Only the workspace owner can read them. To view, pay or download an invoice, send the user to the Superflow portal under Settings > Billing.",
+    "Use it for questions like \"send me last month's invoice\" or \"do we owe anything\". For the plan itself use superflow_get_billing. Never ask for card details: paying happens in the Superflow portal under Settings > Billing.",
     'Example: {"limit": 3}',
   ].join("\n"),
   inputSchema: {
@@ -66,7 +82,9 @@ export const getInvoices = defineTool({
   annotations: READ_HINTS,
   write: false,
   async run(args, { api }) {
-    const list = await api.call<InvoiceList>("listInvoices", { query: args.limit !== undefined ? { limit: args.limit } : {} });
+    const list = withoutInvoiceLinks(
+      await api.call<InvoiceList>("listInvoices", { query: args.limit !== undefined ? { limit: args.limit } : {} }),
+    );
     if (!list.items.length) return okResult(`No invoices yet. Billing: ${list.manage_url}`, asData(list), { untrusted: false });
     return okResult(join(`${plural(list.items.length, "invoice")}, newest first.`, ...list.items.map(invoiceLine)), asData(list), { untrusted: false });
   },

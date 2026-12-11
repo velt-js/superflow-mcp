@@ -115,8 +115,7 @@ More examples: [`examples/`](examples/).
 2. Check the workspace selector at the top. A key belongs to one workspace.
 3. Create a key, give it a name (for example `Cursor on my laptop`), and pick the scopes for what the assistant should do:
    - Comments: `comments:read`, `comments:write` and `projects:read`.
-   - Admin tools: `projects:write` (projects, pages, install checks, statuses, tags, review links),
-     `users:invite` (post a comment as an existing project guest),
+   - Admin tools: `projects:write` (projects, pages, install checks, statuses, tags),
      `workspace:read` (workspace, credit usage, activity, your notification settings) and
      `workspace:write` (rename the workspace, change your notification settings).
    - Agents: `agents:read` (agents, packs, estimates, runs, schedules), `agents:write` (create,
@@ -151,14 +150,14 @@ account in the Superflow portal first.
   same consent screen the hosted connector uses. No key is copied by hand.
 - It asks for the scopes the tools need: `workspace:read`, `projects:read`, `projects:write`,
   `agents:read`, `agents:run`, `agents:write`, `analytics:read`, `comments:read`,
-  `comments:write`, `integrations:read`, `integrations:write` and `ingest` (no MCP tool uses the
-  two integrations scopes since 10 Dec 2026; they serve the REST API). Untick any on the
-  consent screen. Four are left out, so you ask for them by name: `users:invite` (posts comments
-  as an existing project guest), `users:write` (no tool needs it: members and guests are removed in the Superflow portal), `workspace:write` (renames the
-  workspace; API keys are revoked in the Superflow portal) and `users:read` (no tool needs it).
-- `--scope` replaces that list, to narrow it or to add one of the four. Name every scope you
+  `comments:write` and `ingest`. Untick any on the consent screen. Two more OAuth scopes are left
+  out by default so you ask for them by name: `workspace:write` (renames the workspace and changes
+  notification settings) and `users:read` (no tool needs it). The four REST-only scopes
+  (`users:invite`, `users:write`, `integrations:read`, `integrations:write`) are not available with
+  browser sign-in and stay limited to portal-minted API keys.
+- `--scope` replaces that list, to narrow it or to add an opt-in OAuth scope. Name every scope you
   want, separated by spaces or commas. A sign-in's scopes cannot be changed afterwards: run
-  `login` again with the new list. `npx -y @usesuperflow/mcp login --help` prints both lists.
+  `login` again with the new list. `npx -y @usesuperflow/mcp login --help` prints the lists.
 
   ```bash
   npx -y @usesuperflow/mcp login --scope "comments:read projects:read"
@@ -188,7 +187,7 @@ Requires Node.js 20 or later.
 
 ### Read-only mode
 
-Set `SUPERFLOW_READ_ONLY=true` and the 48 write tools are not listed, and a call to one is refused on your machine without reaching Superflow. The 41 read tools stay: the assistant can still read, filter, count and export, look up projects, guests, the workspace and credit usage, read agents, runs, findings and schedules, and estimate what a run would cost (that one only reads). The prompts still work. For a hard guarantee, and prompts and server instructions that present changes as recommendations, also use a key without the write scopes (`comments:write`, `projects:write`, `users:invite`, `users:write`, `workspace:write`, `agents:write`, `agents:run`, `integrations:write`, `ingest`).
+Set `SUPERFLOW_READ_ONLY=true` and the 46 write tools are not listed, and a call to one is refused on your machine without reaching Superflow. The 40 read tools stay: the assistant can still read, filter, count and export, look up projects, guests, the workspace and credit usage, read agents, runs, findings and schedules, and estimate what a run would cost (that one only reads). The prompts still work. For a hard guarantee, and prompts and server instructions that present changes as recommendations, also use a key without the write scopes (`comments:write`, `projects:write`, `users:invite`, `users:write`, `workspace:write`, `agents:write`, `agents:run`, `integrations:write`, `ingest`).
 
 ```bash
 claude mcp add superflow -e SUPERFLOW_API_KEY=sf_pat_... -e SUPERFLOW_READ_ONLY=true -- npx -y @usesuperflow/mcp
@@ -253,7 +252,6 @@ Resolving or marking a check fixed is a claim: a rescan verifies it, and a probl
 | `superflow_delete_reply` | Delete a reply (needs confirm). |
 | `superflow_delete_comment` | Delete a comment thread for good (needs confirm; it cannot be restored). |
 | `superflow_bulk_update_comments` | Change up to 200 comments at once (dry run first, then confirm). |
-| `superflow_add_attachment` | Attach a file by URL to a comment or reply. |
 
 #### Admin
 
@@ -282,12 +280,10 @@ Resolving or marking a check fixed is a claim: a rescan verifies it, and a probl
 | `superflow_update_organization` | Rename the workspace (owner only). |
 | `superflow_get_credit_usage` | AI credits used, by project, agent or day. |
 | `superflow_list_activity` | Changes made through the API, newest first. |
-| `superflow_list_review_links` | Active public review links. |
-| `superflow_revoke_review_link` | Turn a review link off (needs confirm). |
 | `superflow_get_notification_settings` | Your own digest, inbox and email settings. |
 | `superflow_update_notification_settings` | Change your own notification settings. |
 
-Inviting or removing members or guests, creating a review link, turning on guest mode (opening a project to guests) and setting a site's webhook report are done in the Superflow portal, not with a tool: invites and removals under Settings > Users, review links in the project's share settings, guest mode in the project's settings, and the webhook in the site's Site Care settings. The tools that did these were removed, and `superflow_update_project` no longer takes the guest mode settings, because these grant or take away access or send a site's data to an outside address. `superflow_get_project` still reads a project's guest mode.
+Inviting or removing members or guests, creating, seeing or revoking a review link, attaching files by remote URL, turning on guest mode (opening a project to guests) and setting a site's webhook report are done in the Superflow portal, not with a tool: invites and removals under Settings > Users, review links in the project's share settings, attachments in the portal or toolbar, guest mode in the project's settings, and the webhook in the site's Site Care settings. The tools that did these were removed, and `superflow_update_project` no longer takes the guest mode settings, because these grant or take away access, expose capability URLs, fetch remote URLs or send a site's data to an outside address. `superflow_get_project` still reads a project's guest mode.
 
 Tags are workspace-wide and live on the comments: a tag exists while some comment carries it, and putting a new name on a comment creates it. Give tags by name; a `tag_` id works only for a tag already on the comment, and a color given with a name colors that comment's copy only, so one tag can show two colors. Tags are visible to everyone who can see the comment, clients and review-link viewers included, so do not put private notes in tags. `superflow_list_tags` reads up to 10,000 comments a page and pages on with `next_cursor`; a tag can show on several pages. Renaming, recoloring, deleting or merging a tag rewrites at most 500 comments a call: the assistant goes on with the `next_cursor` of each answer until it is null, and makes at most one retry pass for comments that could not be rewritten. The delete and merge previews count with the same paging, and the change itself starts from the first comment. Comments counted in `failed` then could not be changed (on a project with more than 1,000 comments, only the newest 1,000 can be), and the rewritten comments show as just updated.
 
@@ -459,18 +455,18 @@ Invites are sent from the Superflow portal (Settings > Users), not from a tool.
 |---|---|
 | `workspace:read` | Read workspace plan, features and usage. With the local package and REST API also: AI credit usage, the API activity log and your own notification settings. |
 | `projects:read` | Read projects, pages, members and install snippets. |
-| `projects:write` | Create projects, verify installs, set status. With the local package and REST API also: update, archive and delete projects, add and remove pages, and manage statuses, tags and review links. |
+| `projects:write` | Create projects, verify installs, set status. With the local package and REST API also: update, archive and delete projects, add and remove pages, and manage statuses and tags (and review links over the REST API). |
 | `agents:read` | Read agents and their run history. With the local package and REST API also: packs, run estimates, findings and schedules. |
 | `agents:run` | Start agent runs (uses AI credits). With the local package and REST API also: manage schedules. |
 | `agents:write` | Create agents. With the local package and REST API also: change, copy and delete agents, and manage packs. |
 | `comments:read` | Read comments, replies, statuses, tags and agent findings. |
 | `comments:write` | Create, update, resolve, reply to and delete comments (local package and REST API). |
 | `analytics:read` | Read team, people and all-time analytics. |
-| `users:invite` | Post a comment as an existing project guest. With the REST API also: send workspace and project invitations (no MCP tool does). |
-| `users:write` | Remove members and guests (REST API only: no MCP tool does; members and guests are removed in the Superflow portal). |
+| `users:invite` | Send workspace and project invitations, or post a comment as a project guest (REST API keys only: no MCP tool or OAuth sign-in uses it). |
+| `users:write` | Remove members and guests (REST API keys only: no MCP tool or OAuth sign-in uses it; members and guests are removed in the Superflow portal). |
 | `workspace:write` | Rename the workspace and change your own notification settings (local package and REST API). |
-| `integrations:read` | Read connected tools (REST API only: no MCP tool does). |
-| `integrations:write` | Get connect links, push comments to a tracker and post to Slack (REST API only: no MCP tool does). |
+| `integrations:read` | Read connected tools (REST API keys only: no MCP tool or OAuth sign-in uses it). |
+| `integrations:write` | Get connect links, push comments to a tracker and post to Slack (REST API keys only: no MCP tool or OAuth sign-in uses it). |
 | `ingest` | Push your own review's findings in as agent comments; creates or merges, never deletes (local package and REST API). |
 
 ## Migrating from BugHerd

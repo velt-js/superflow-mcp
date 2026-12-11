@@ -105,6 +105,53 @@ export const getCreditUsage = defineTool({
   },
 });
 
+/** Blocked API operations whose audit rows stay off the MCP surface (R-13). */
+const HIDDEN_ACTIVITY_ACTIONS: ReadonlySet<string> = new Set([
+  "inviteMembers",
+  "inviteGuests",
+  "createApiKey",
+  "createReviewLink",
+  "listReviewLinks",
+  "revokeReviewLink",
+  "removeMember",
+  "removeGuest",
+  "listIntegrations",
+  "getIntegration",
+  "connectIntegration",
+  "postToSlack",
+  "pushComment",
+  "listApiKeys",
+  "revokeApiKey",
+  "addCommentAttachment",
+  "addReplyAttachment",
+]);
+
+const HIDDEN_ACTIVITY_ENTITY_TYPES: ReadonlySet<string> = new Set([
+  "api_key",
+  "integration",
+  "review_link",
+  "invite",
+  "guest",
+]);
+
+const HIDDEN_ACTIVITY_ID_PREFIXES = ["key_", "int_", "lnk_"] as const;
+
+function isHiddenActivityEntry(item: ActivityEntry): boolean {
+  if (!item || typeof item !== "object") return false;
+  const action = typeof item.action === "string" ? item.action : "";
+  if (action && HIDDEN_ACTIVITY_ACTIONS.has(action)) return true;
+  const entity = item.entity;
+  if (entity && typeof entity === "object") {
+    const entityType = typeof entity.type === "string" ? entity.type : "";
+    if (HIDDEN_ACTIVITY_ENTITY_TYPES.has(entityType)) return true;
+    if (entityType === "member" && action !== "updateNotificationSettings") return true;
+    if (Array.isArray(entity.ids) && entity.ids.some((id) => typeof id === "string" && HIDDEN_ACTIVITY_ID_PREFIXES.some((prefix) => id.startsWith(prefix)))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export const listActivity = defineTool({
   name: "superflow_list_activity",
   title: "List API activity",
@@ -131,7 +178,7 @@ export const listActivity = defineTool({
   async run(args, { api }) {
     const problem = badDate({ since: args.since, until: args.until });
     if (problem) return invalidInput(problem);
-    const list = await api.call<ListEnvelope<ActivityEntry>>("listActivity", {
+    const raw = await api.call<ListEnvelope<ActivityEntry>>("listActivity", {
       query: {
         actor: args.actor,
         entity: args.entity,
@@ -142,7 +189,8 @@ export const listActivity = defineTool({
         cursor: args.cursor,
       },
     });
-    const items = list.items ?? [];
+    const items = (raw.items ?? []).filter((entry) => !isHiddenActivityEntry(entry));
+    const list: ListEnvelope<ActivityEntry> = { ...raw, items };
     const latest = items[0];
     const summary = join(
       `Found ${plural(items.length, "change")}.`,

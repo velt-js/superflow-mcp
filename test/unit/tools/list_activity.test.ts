@@ -32,5 +32,30 @@ describe(TOOL, () => {
     expect(recorded).toHaveLength(0);
   });
 
+  it("filters out blocked operations and blocked entity families (R-13)", async () => {
+    const keptNotification = {
+      id: "act_notif",
+      at: "2026-10-08T10:01:00Z",
+      actor: { id: "usr_7", email: "rakesh@agency.com", name: "Rakesh" },
+      action: "updateNotificationSettings",
+      entity: { type: "member", ids: ["usr_7"] },
+      via: "mcp" as const,
+    };
+    const hidden = [
+      { ...activityEntry, id: "act_key", action: "createApiKey", entity: { type: "api_key", ids: ["key_1"] } },
+      { ...activityEntry, id: "act_int", action: "connectIntegration", entity: { type: "integration", ids: ["int_1"] } },
+      { ...activityEntry, id: "act_lnk", action: "createReviewLink", entity: { type: "review_link", ids: ["lnk_1"] } },
+      { ...activityEntry, id: "act_inv", action: "inviteMembers", entity: { type: "invite", ids: ["inv_1"] } },
+      { ...activityEntry, id: "act_rm", action: "removeMember", entity: { type: "member", ids: ["usr_2"] } },
+      { ...activityEntry, id: "act_att", action: "addCommentAttachment", entity: { type: "comment", ids: ["cmt_1"] } },
+      { ...activityEntry, id: "act_prefix", action: "unknownAction", entity: { type: "other", ids: ["lnk_99"] } },
+    ];
+    on("get", "/activity", ok(list([activityEntry, keptNotification, ...hidden])));
+    const h = await connect();
+    const result = await h.call(TOOL);
+    expect((data(result) as { items: Array<{ id: string }> }).items.map((item) => item.id)).toEqual(["act_1", "act_notif"]);
+    expect(summaryOf(result)).toContain("Found 2 changes.");
+  });
+
   standardErrorCases({ tool: TOOL, args: {}, method: "get", path: "/activity", success: ok(list([activityEntry])) });
 });

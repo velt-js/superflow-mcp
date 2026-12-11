@@ -82,11 +82,6 @@ export const anchorSchema = z
   })
   .describe("Where on the page the comment is pinned. Omit for a page-level comment.");
 
-export const attachmentInputSchema = z.object({
-  url: z.string().url().describe("Public https URL of an image, video or PDF, at most 25 MB. Superflow downloads it."),
-  name: z.string().min(1).optional().describe("File name to show. Defaults to the URL's file name."),
-});
-
 /** CONTRACT 6.2 filters (everything except the listing controls sort, limit, cursor, fields). */
 export const filterShape = {
   project: z
