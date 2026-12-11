@@ -404,7 +404,7 @@ export function isRemovedTool(name: string): boolean {
 function removedToolRefusal(name: string): CallToolResult {
   return errorResult({
     code: "forbidden",
-    message: `${name} is not available over MCP. It was removed because it grants or takes away access, puts a credential in the conversation, sends a site's data to an outside address, hands out a payment link, or returns connection, OAuth, API key or webhook data.`,
+    message: `${name} is not available over MCP. It was removed because it grants or takes away access, puts a credential or capability URL in the conversation, fetches remote attachment URLs, sends a site's data to an outside address, hands out a payment link, or returns connection, OAuth, API key or webhook data.`,
     hint: `Tell the user to do it in the Superflow portal. ${REMOVED_TOOLS[name]}`,
     candidates: [],
   });

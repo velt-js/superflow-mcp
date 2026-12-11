@@ -141,6 +141,8 @@ export interface HarnessOptions {
   surface?: "stdio" | "hosted";
   renamedTools?: Record<string, string>;
   onToolCall?: (event: { tool: string; ok: boolean; durationMs: number }) => void;
+  /** Override R-12 fencing (defaults to false in the per-tool logic harness; server/untrusted/e2e suites test default true). */
+  fenceUntrusted?: boolean;
 }
 
 export function testConfig(options: HarnessOptions = {}): Config {
@@ -171,6 +173,7 @@ export async function connect(options: HarnessOptions = {}): Promise<Harness> {
     ...(options.surface ? { surface: options.surface } : {}),
     ...(options.renamedTools ? { renamedTools: options.renamedTools } : {}),
     ...(options.onToolCall ? { onToolCall: options.onToolCall } : {}),
+    fenceUntrusted: options.fenceUntrusted ?? false,
   });
   const client = new Client({ name: "superflow-mcp-tests", version: "0.0.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

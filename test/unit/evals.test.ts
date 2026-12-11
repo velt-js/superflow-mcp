@@ -27,6 +27,7 @@ describe("eval prompts", () => {
 
   it("checks that the invite, remove, API key, webhook, guest mode, upgrade, push, Slack and connect prompts call none of the removed tools", () => {
     for (const id of [
+      "attach-file-goes-to-portal",
       "p2-invite-reviewers-goes-to-portal",
       "add-api-key-goes-to-portal",
       "care-webhook-goes-to-portal",
@@ -92,7 +93,7 @@ describe("eval helpers", () => {
     const session = await startServer({ apiKey: "sf_pat_eval", readOnly: true });
     const tools = toClaudeTools(session.tools);
     await session.close();
-    expect(tools).toHaveLength(41);
+    expect(tools).toHaveLength(40);
     for (const tool of tools) {
       expect(tool.input_schema.type).toBe("object");
       expect(tool.input_schema).not.toHaveProperty("$schema");

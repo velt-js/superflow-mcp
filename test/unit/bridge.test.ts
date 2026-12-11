@@ -141,8 +141,9 @@ describe("bridge forwarding", () => {
 });
 
 describe("bridge removed tools", () => {
-  it("knows the fifteen tools removed for security", () => {
+  it("knows the eighteen tools removed for security", () => {
     expect([...REMOVED_TOOL_NAMES].sort()).toEqual([
+      "superflow_add_attachment",
       "superflow_connect_integration",
       "superflow_create_api_key",
       "superflow_create_review_link",
@@ -152,11 +153,13 @@ describe("bridge removed tools", () => {
       "superflow_invite_member",
       "superflow_list_api_keys",
       "superflow_list_integrations",
+      "superflow_list_review_links",
       "superflow_post_to_slack",
       "superflow_push_comment",
       "superflow_remove_guest",
       "superflow_remove_member",
       "superflow_revoke_api_key",
+      "superflow_revoke_review_link",
       "superflow_set_site_webhook",
     ]);
     for (const name of REMOVED_TOOL_NAMES) expect(isRemovedTool(name), name).toBe(true);

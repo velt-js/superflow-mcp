@@ -1,10 +1,9 @@
-// The 14 comment tools: read, filter, count, export, write, reply, delete, bulk.
+// The 13 comment tools: read, filter, count, export, write, reply, delete, bulk.
 import { randomUUID } from "node:crypto";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { SuperflowApiError } from "../client/api.ts";
 import type {
-  Attachment,
   BulkDryRunResponse,
   BulkRunResponse,
   CommentCompact,
@@ -46,7 +45,6 @@ import {
   GROUP_BY,
   METRICS,
   anchorSchema,
-  attachmentInputSchema,
   commentProjectSchema,
   commentRefSchema,
   cursorSchema,
@@ -61,6 +59,35 @@ import {
   tagInputSchema,
 } from "./schemas.ts";
 
+
+/** Strips integration external_links from a comment, list, or preview response (R-13). */
+function withoutExternalLinks<T>(value: T): T {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const copy: Record<string, unknown> = { ...(value as Record<string, unknown>) };
+  delete copy.external_links;
+  if (copy.comment && typeof copy.comment === "object" && !Array.isArray(copy.comment)) {
+    const commentCopy: Record<string, unknown> = { ...(copy.comment as Record<string, unknown>) };
+    delete commentCopy.external_links;
+    copy.comment = commentCopy;
+  }
+  if (Array.isArray(copy.items)) {
+    copy.items = copy.items.map((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+      const itemCopy: Record<string, unknown> = { ...(item as Record<string, unknown>) };
+      delete itemCopy.external_links;
+      return itemCopy;
+    });
+  }
+  if (Array.isArray(copy.sample)) {
+    copy.sample = copy.sample.map((item) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+      const itemCopy: Record<string, unknown> = { ...(item as Record<string, unknown>) };
+      delete itemCopy.external_links;
+      return itemCopy;
+    });
+  }
+  return copy as T;
+}
 
 function commentSummary(comment: CommentFull): string {
   const assignee = comment.assignees?.[0]?.name;
@@ -147,9 +174,11 @@ export const listComments = defineTool({
   async run(args, { api }) {
     const badDate = findInvalidDate(args);
     if (badDate) return invalidInput(badDate);
-    const list = await api.call<ListEnvelope<CommentCompact | CommentFull>>("listComments", {
-      query: { ...pickFilters(args), sort: args.sort, limit: args.limit, cursor: args.cursor, fields: args.fields },
-    });
+    const list = withoutExternalLinks(
+      await api.call<ListEnvelope<CommentCompact | CommentFull>>("listComments", {
+        query: { ...pickFilters(args), sort: args.sort, limit: args.limit, cursor: args.cursor, fields: args.fields },
+      }),
+    );
     const items = list.items ?? [];
     const filters = describeFilters(list.applied_filters);
     const head =
@@ -177,10 +206,12 @@ export const getComment = defineTool({
   annotations: READ_HINTS,
   write: false,
   async run(args, { api }) {
-    const comment = await api.call<CommentFull>("getComment", {
-      path: { comment: normalizeCommentRef(args.comment) },
-      query: { project: args.project, include_replies: args.include_replies },
-    });
+    const comment = withoutExternalLinks(
+      await api.call<CommentFull>("getComment", {
+        path: { comment: normalizeCommentRef(args.comment) },
+        query: { project: args.project, include_replies: args.include_replies },
+      }),
+    );
     return okResult(commentSummary(comment), asData(comment));
   },
 });
@@ -274,7 +305,7 @@ export const createComment = defineTool({
   name: "superflow_create_comment",
   title: "Create a comment",
   description: [
-    "Create a new comment on a page of a project, as the key's member. Optionally pin it to an element, and set priority, status, assignee, tags and attachments.",
+    "Create a new comment on a page of a project, as the key's member. Optionally pin it to an element, and set priority, status, assignee and tags.",
     "The comment is public, the same as a comment left with the Superflow toolbar in normal (not private) mode: everyone with access to the project can see it.",
     `${PRIORITY_NOTE} Use "none" or leave priority out for no priority.`,
     "Use it when the user asks to leave or log feedback on a page. To answer an existing thread use superflow_add_reply instead.",
@@ -290,33 +321,27 @@ export const createComment = defineTool({
     status: statusInput,
     assignees: createAssigneesInput,
     tags: tagsInput("Tags to add."),
-    attachments: z.array(attachmentInputSchema).max(10).optional().describe("Files to attach, by public URL."),
-    on_behalf_of: z
-      .string()
-      .email()
-      .optional()
-      .describe("Post as this existing project guest (email). Needs the users:invite scope."),
     idempotency_key: idempotencyInput,
   },
   annotations: hints(false, false, false, false),
   write: true,
   async run(args, { api }) {
-    const comment = await api.call<CommentFull>("createComment", {
-      body: compact({
-        project: args.project,
-        page_url: args.page_url,
-        text: args.text,
-        anchor: args.anchor,
-        priority: args.priority,
-        status: args.status,
-        assignees: args.assignees,
-        tags: args.tags,
-        attachments: args.attachments,
-        on_behalf_of: args.on_behalf_of,
-        // Generated once per tool call, so the client's own retries cannot double-post.
-        idempotency_key: args.idempotency_key ?? randomUUID(),
+    const comment = withoutExternalLinks(
+      await api.call<CommentFull>("createComment", {
+        body: compact({
+          project: args.project,
+          page_url: args.page_url,
+          text: args.text,
+          anchor: args.anchor,
+          priority: args.priority,
+          status: args.status,
+          assignees: args.assignees,
+          tags: args.tags,
+          // Generated once per tool call, so the client's own retries cannot double-post.
+          idempotency_key: args.idempotency_key ?? randomUUID(),
+        }),
       }),
-    });
+    );
     const page = comment.page?.url ?? args.page_url;
     return okResult(
       `Created comment ${comment.id} on ${page} in ${comment.project?.name ?? args.project}. Link: ${comment.url}`,
@@ -368,10 +393,12 @@ export const updateComment = defineTool({
     }
     const unassign = refuseUnassign(args.assignees, args.add_assignees);
     if (unassign) return unassign;
-    const comment = await api.call<CommentFull>("updateComment", {
-      path: { comment: normalizeCommentRef(ref) },
-      body: compact({ project, ...changes }),
-    });
+    const comment = withoutExternalLinks(
+      await api.call<CommentFull>("updateComment", {
+        path: { comment: normalizeCommentRef(ref) },
+        body: compact({ project, ...changes }),
+      }),
+    );
     const verify = (comment as CommentFull & { verify?: VerifyInfo }).verify;
     return okResult(`Updated. ${commentSummary(comment)}${verify ? ` ${verifyNote(verify)}` : ""}`, asData(comment));
   },
@@ -420,10 +447,12 @@ function resolveTool(kind: "resolve" | "reopen") {
     annotations: hints(false, false, true, false),
     write: true,
     async run(args, { api }) {
-      const result = await api.call<ResolveResponse>(resolve ? "resolveComment" : "reopenComment", {
-        path: { comment: normalizeCommentRef(args.comment) },
-        body: compact({ project: args.project, note: args.note }),
-      });
+      const result = withoutExternalLinks(
+        await api.call<ResolveResponse>(resolve ? "resolveComment" : "reopenComment", {
+          path: { comment: normalizeCommentRef(args.comment) },
+          body: compact({ project: args.project, note: args.note }),
+        }),
+      );
       const label = result.comment?.id ?? args.comment;
       const link = result.comment?.url ? ` Link: ${result.comment.url}` : "";
       const summary = result.changed
@@ -450,7 +479,6 @@ export const addReply = defineTool({
     comment: commentRefSchema,
     project: commentProjectSchema,
     text: z.string().min(1).max(10_000).describe("Reply text. Mentions: @Name, @First Last or @email."),
-    attachments: z.array(attachmentInputSchema).max(10).optional().describe("Files to attach, by public URL."),
     idempotency_key: idempotencyInput,
   },
   annotations: hints(false, false, false, false),
@@ -461,7 +489,6 @@ export const addReply = defineTool({
       body: compact({
         project: args.project,
         text: args.text,
-        attachments: args.attachments,
         // Generated once per tool call, so the client's own retries cannot double-post.
         idempotency_key: args.idempotency_key ?? randomUUID(),
       }),
@@ -687,9 +714,11 @@ export const bulkUpdateComments = defineTool({
     const mode = bulkMode(args);
     if (mode !== "apply") {
       // Never send the idempotency key on a preview: the real run must be able to use it.
-      const preview = await api.call<BulkDryRunResponse>("bulkUpdateComments", {
-        body: { select, patch, dry_run: true, confirm: false },
-      });
+      const preview = withoutExternalLinks(
+        await api.call<BulkDryRunResponse>("bulkUpdateComments", {
+          body: { select, patch, dry_run: true, confirm: false },
+        }),
+      );
       const counts = dryRunCounts(preview);
       if (preview.would_update === 0) {
         return okResult(`Dry run. ${counts} Nothing was written and there is nothing to apply.`, asData(preview));
@@ -720,61 +749,12 @@ export const bulkUpdateComments = defineTool({
     } catch (error) {
       if (error instanceof SuperflowApiError && error.code === "needs_confirmation") {
         return confirmationResult(`Not applied: ${error.message} Ask the user to confirm.`, {
-          preview: error.preview ?? null,
+          preview: error.preview ? withoutExternalLinks(error.preview) : null,
           message: CONFIRM_BULK_MESSAGE,
         });
       }
       throw error;
     }
-  },
-});
-
-export const addAttachment = defineTool({
-  name: "superflow_add_attachment",
-  title: "Add an attachment",
-  description: [
-    "Attach a file to a comment (its first message) or to a reply, by public URL. Superflow downloads the file from the URL.",
-    "Give exactly one of comment or reply. Use it when the user shares a screenshot or file link that belongs on a thread.",
-    "To post text use superflow_add_reply (it can carry attachments too).",
-    'Example: {"comment": "cmt_8f3k2", "url": "https://files.example.com/fix.png", "name": "fix.png"}',
-  ].join("\n"),
-  inputSchema: {
-    comment: commentRefSchema.optional(),
-    reply: z.string().min(1).optional().describe("Reply id (rpl_...). Give this or comment, not both."),
-    project: commentProjectSchema,
-    url: z.string().url().describe("Public https URL of an image, video or PDF, at most 25 MB."),
-    name: z.string().min(1).optional().describe("File name to show. Defaults to the URL's file name."),
-  },
-  annotations: hints(false, false, false, true),
-  write: true,
-  async run(args, { api }) {
-    if (Boolean(args.comment) === Boolean(args.reply)) {
-      return invalidInput("Give exactly one of comment or reply.");
-    }
-    let attachment: Attachment;
-    let target: string;
-    if (args.comment) {
-      attachment = await api.call<Attachment>("addCommentAttachment", {
-        path: { comment: normalizeCommentRef(args.comment) },
-        body: compact({
-          project: args.project,
-          url: args.url,
-          name: args.name,
-        }),
-      });
-      target = `comment ${args.comment}`;
-    } else {
-      const reply = (args.reply ?? "").trim();
-      attachment = await api.call<Attachment>("addReplyAttachment", {
-        path: { reply },
-        body: compact({ url: args.url, name: args.name }),
-      });
-      target = `reply ${reply}`;
-    }
-    return okResult(
-      `Attached ${attachment.name ?? args.name ?? "the file"} to ${target}.${attachment.url ? ` File: ${attachment.url}` : ""}`,
-      asData(attachment),
-    );
   },
 });
 
@@ -792,5 +772,4 @@ export const commentTools = [
   deleteReply,
   deleteComment,
   bulkUpdateComments,
-  addAttachment,
 ];

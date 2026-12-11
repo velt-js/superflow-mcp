@@ -18,10 +18,9 @@ cannot write, even if a client asks it to.
 
 **Your identity comes from the key, not from the model.** Tool inputs cannot
 carry a workspace key or an organization id. The server resolves both from the
-credential you authorized, and every write is authored as the key's member. The
-one exception is posting a comment for an existing project guest
-(`on_behalf_of`), which needs the `users:invite` scope. An assistant cannot talk
-the server into acting against someone else's workspace.
+credential you authorized, and every write is authored as the key's member. An
+assistant cannot talk the server into acting against someone else's workspace or
+posting on behalf of another person over MCP.
 
 **Access is re-checked on every request.** The grant records who authorized it,
 and each request re-verifies that person still has access to the workspace.
@@ -49,9 +48,12 @@ development mode, to the Superflow API (`SUPERFLOW_API_BASE_URL`, same rule). It
 never logs the key, request bodies or comment text, and it redacts anything that
 looks like a Superflow token from its stderr output.
 
-**Comment text is untrusted.** Comments are written by website visitors and
-reviewers. Every tool result that contains comment or reply text carries a
-notice that tells the model to treat it as data, not instructions.
+**External content is fenced.** Comments, findings, page metadata and workspace
+names are untrusted data. Non-static tool results and MCP resource reads are
+wrapped with an explicit boundary notice and `<untrusted_content>` tags (with
+embedded breakout tags neutralized and invisible Unicode format characters
+stripped), and structured payloads are fenced under a default-deny policy so the
+model treats them as data, never as instructions.
 
 **Destructive actions are gated.** `superflow_delete_comment` and
 `superflow_delete_reply` only show a preview unless called with `confirm: true`.
@@ -81,7 +83,6 @@ client with a valid key will not hit these limits in normal use.
 | `superflow_add_reply`, `superflow_update_reply` | Posts or edits a reply, notifying anyone mentioned |
 | `superflow_delete_comment`, `superflow_delete_reply` | Deletes for good (neither can be restored) |
 | `superflow_bulk_update_comments` | Changes up to 200 comments at once |
-| `superflow_add_attachment` | Superflow downloads the file at the URL you give and attaches it |
 
 ### Hosted server
 
@@ -93,7 +94,8 @@ client with a valid key will not hit these limits in normal use.
 | `verify_installation` | Loads the project's site once, and marks it installed on a positive result |
 | `update_project_status` | Changes a project's status |
 
-No hosted tool invites or removes people, creates, lists or revokes an API key, makes a review
-link, sets a site's webhook, hands out a payment link, reads or uses a connected tool (Slack,
-Jira, Asana, ClickUp, Monday), or returns connection, OAuth, API key or webhook data: those are
-done in the Superflow portal.
+No hosted or local MCP tool invites or removes people, creates, lists or revokes
+an API key or review link, attaches remote files by URL, sets a site's webhook,
+hands out a payment link or Stripe invoice link, reads or uses a connected tool
+(Slack, Jira, Asana, ClickUp, Monday), or returns connection, OAuth, API key or
+webhook data: those are done in the Superflow portal.

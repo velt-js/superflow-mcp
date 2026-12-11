@@ -17,7 +17,7 @@ call).
 | assigned_to | assignee | A comment has one assignee. Removing it is not supported yet: unassign in the Superflow toolbar. |
 | priority | priority | Superflow has three priorities you can set: `critical` (P0), `high` (P1), `medium` (P2). BugHerd `critical`, `important` and `normal` map to them. `minor` reads as `low` and `not_set` as `none`; you can filter by both, but `low` cannot be written and a priority cannot be cleared yet. |
 | task comment | reply | Replies support @mentions of members and guests. |
-| attachment | attachment | Added by URL. Superflow downloads and stores the file. |
+| attachment | attachment | Added in the Superflow portal or toolbar. |
 | local_task_id | comment id or link | Superflow comments have no per-project number: use the comment's id (`cmt_...`) or its link. |
 | external_id | external link | Pushing a comment to Jira, Asana, ClickUp or Monday is done in the Superflow portal; the issue's link is saved on the comment (`external_links`), and `has_external_link` finds linked comments. |
 | admin / member | member | Superflow members are workspace owners or admins of every project. There are no per-project member roles. |
@@ -48,7 +48,7 @@ planned are not in this release.
 | `GET /projects/{id}/tasks/{id}/comments.json` | `superflow_get_comment` (replies included) | available |
 | `POST /projects/{id}/tasks/{id}/comments.json` | `superflow_add_reply` | available |
 | `GET /projects/{id}/tasks/{id}/attachments.json` | `superflow_get_comment` (attachments included) | available |
-| `POST /projects/{id}/tasks/{id}/attachments.json` | `superflow_add_attachment` | available |
+| `POST /projects/{id}/tasks/{id}/attachments.json` | No tool: add attachments in the Superflow portal or toolbar | portal only |
 | `DELETE /projects/{id}/tasks/{id}.json` | `superflow_delete_comment` (with `confirm: true`; permanent) | available |
 | Exporting tasks | `superflow_export_comments` (csv, json, markdown) | available |
 | `POST /projects.json` | `superflow_create_project` (it invites nobody) | available |

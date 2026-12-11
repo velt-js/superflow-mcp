@@ -25,7 +25,7 @@ import {
 
 /** The PREVIEW lock (the API answers 400 invalid): a project shared with a review link. */
 const previewLock = (what: string) =>
-  `A project in preview (shared with a review link) refuses ${what} until the link is revoked with superflow_revoke_review_link.`;
+  `A project in preview (shared with a review link) refuses ${what} until the link is revoked in the Superflow portal, in the project's share settings.`;
 
 const INSTALL_LABELS: Record<string, string> = {
   not_installed: "not installed",

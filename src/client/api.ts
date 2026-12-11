@@ -303,6 +303,76 @@ function asUncertainWrite(error: SuperflowApiError, idempotencyKey: string | und
   });
 }
 
+/**
+ * True when a raw path parameter value contains path-traversal or delimiter-smuggling inputs
+ * (R-04): dot segments (`.` or `..`) raw or after up to 2 percent-decode passes, backslashes,
+ * null bytes, malformed percent-encoding, or slash-separated `.` / `..` segments. Legitimate
+ * project names and page URLs such as `"Acme Dental/EU"` or `"https://acme.com/pricing"` stay
+ * allowed because they contain no dot segments, backslashes, or null bytes.
+ */
+export function isUnsafePathParam(value: string): boolean {
+  if (typeof value !== "string" || value.length === 0) return true;
+  if (value.includes("\\") || value.includes("\0")) return true;
+  const trimmed = value.trim();
+  if (trimmed === "." || trimmed === "..") return true;
+  if (value.includes("/") && value.split("/").some((part) => part === "." || part === "..")) return true;
+
+  let current = value;
+  for (let pass = 0; pass < 2; pass++) {
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(current);
+    } catch {
+      return true;
+    }
+    const decodedTrimmed = decoded.trim();
+    if (decoded === "." || decoded === ".." || decodedTrimmed === "." || decodedTrimmed === ".." || decoded.includes("\\") || decoded.includes("\0")) {
+      return true;
+    }
+    if (decoded.includes("/") && decoded.split("/").some((part) => part === "." || part === "..")) {
+      return true;
+    }
+    if (decoded === current) break;
+    current = decoded;
+  }
+  return false;
+}
+
+/**
+ * True when an assembled request pathname contains duplicate/empty slashes, backslashes,
+ * malformed percent encodings, or dot segments (`.` or `..`) raw or after up to 2 decode passes.
+ */
+export function hasUnsafePathSegments(rawPathname: string): boolean {
+  if (typeof rawPathname !== "string" || rawPathname.includes("\\") || rawPathname.includes("\0")) return true;
+  let trimmed = rawPathname.startsWith("/") ? rawPathname.slice(1) : rawPathname;
+  if (trimmed.endsWith("/")) trimmed = trimmed.slice(0, -1);
+  if (trimmed.length === 0) return rawPathname.length > 1;
+
+  for (const rawSegment of trimmed.split("/")) {
+    if (rawSegment.length === 0 || rawSegment === "." || rawSegment === ".." || rawSegment.includes("\\")) {
+      return true;
+    }
+    let current = rawSegment;
+    for (let pass = 0; pass < 2; pass++) {
+      let decoded: string;
+      try {
+        decoded = decodeURIComponent(current);
+      } catch {
+        return true;
+      }
+      if (decoded === "." || decoded === ".." || decoded.includes("\\") || decoded.includes("\0")) {
+        return true;
+      }
+      if (decoded.includes("/") && decoded.split("/").some((part) => part === "." || part === "..")) {
+        return true;
+      }
+      if (decoded === current) break;
+      current = decoded;
+    }
+  }
+  return false;
+}
+
 export class ApiClient {
   readonly baseUrl: string;
   private readonly apiKey: string;
@@ -335,7 +405,21 @@ export class ApiClient {
           message: `Missing ${name} for ${operationId}.`,
         });
       }
+      if (isUnsafePathParam(value)) {
+        throw new SuperflowApiError({
+          status: 0,
+          code: "invalid",
+          message: `Invalid ${name} for ${operationId}: path traversal segments, backslashes and malformed encodings are not allowed.`,
+        });
+      }
       path = path.replace(`{${name}}`, encodeURIComponent(value));
+    }
+    if (hasUnsafePathSegments(path)) {
+      throw new SuperflowApiError({
+        status: 0,
+        code: "invalid",
+        message: `Invalid request path for ${operationId}.`,
+      });
     }
     const pairs: string[] = [];
     for (const [key, value] of Object.entries(args.query ?? {})) {
